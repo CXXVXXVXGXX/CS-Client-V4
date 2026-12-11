@@ -37,8 +37,8 @@ public final class CosmeticsLayer extends RenderLayer<PlayerRenderState, PlayerM
         ctx.limbSwingAmount = state.walkAnimationSpeed;
         ctx.sneaking = state.isCrouching;
         ctx.flying = state.isFallFlying || duck.cool$flying();
-        ctx.wearingHelmet = !state.headEquipment.isEmpty();
-        ctx.wearingChestplate = !state.chestEquipment.isEmpty();
+        ctx.wearingHelmet = CosmeticEquipment.wearingHelmet(state, id);
+        ctx.wearingChestplate = CosmeticEquipment.wearingChestplate(state, id);
         ctx.white = PlatformImpl.TEXTURES.white();
 
         PlayerModel model = getParentModel();

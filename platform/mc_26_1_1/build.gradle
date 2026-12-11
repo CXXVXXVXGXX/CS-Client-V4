@@ -39,25 +39,46 @@ def overlayJavaDirs = mcOverlays.collect { rootProject.file("platform/modern/ver
 def overlayResDirs  = mcOverlays.collect { rootProject.file("platform/modern/ver/${it}/resources") }
 
 // Loom needs a single source root per language, so the base tree, the shared core and the
-// version overlays are merged into build/coolclient. Overlay files win over the base file with
-// the same relative path (later copy specs are written last).
+// version overlays are merged into build/coolclient. Files are copied in order, so an overlay
+// file with the same relative path replaces the base file.
 def mergedJava = layout.buildDirectory.dir("coolclient/merged/java").get().asFile
 def mergedRes  = layout.buildDirectory.dir("coolclient/merged/resources").get().asFile
 
-def mergeJava = tasks.register("mergeJavaSources", Sync) {
-    duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.INCLUDE
-    into(mergedJava)
-    from(baseJavaDir) { exclude(mcExclude) }
-    from(rootProject.coreSrc)
-    overlayJavaDirs.each { d -> if (d.isDirectory()) from(d) }
+def copyTree = { File src, File dst, Set<String> skip ->
+    if (!src.isDirectory()) return
+    def srcPath = src.toPath()
+    src.eachFileRecurse { f ->
+        if (!f.isFile()) return
+        def rel = srcPath.relativize(f.toPath()).toString().replace('\\', '/')
+        if (skip.contains(rel)) return
+        def target = new File(dst, rel)
+        target.parentFile.mkdirs()
+        java.nio.file.Files.copy(f.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    }
 }
 
-def mergeRes = tasks.register("mergeResources", Sync) {
-    duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.INCLUDE
-    into(mergedRes)
-    from(baseResDir)
-    from(rootProject.coreRes)
-    overlayResDirs.each { d -> if (d.isDirectory()) from(d) }
+def mergeJava = tasks.register("mergeJavaSources") {
+    def out = mergedJava
+    def skips = new HashSet<String>(mcExclude)
+    def sources = [baseJavaDir, rootProject.coreSrc] + overlayJavaDirs
+    inputs.files(sources)
+    outputs.dir(out)
+    doLast {
+        out.deleteDir()
+        sources.each { d -> copyTree(d, out, skips) }
+    }
+}
+
+def mergeRes = tasks.register("mergeResources") {
+    def out = mergedRes
+    def sources = [baseResDir, rootProject.coreRes] + overlayResDirs
+    inputs.files(sources)
+    outputs.dir(out)
+    doLast {
+        out.deleteDir()
+        sources.each { d -> copyTree(d, out, new HashSet<String>()) }
+    }
 }
 
 sourceSets.main.java.setSrcDirs([mergedJava])
