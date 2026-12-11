@@ -1,3 +1,4 @@
+import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc;
 
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -14,7 +15,6 @@ import dev.coolclient.core.event.Events;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -87,7 +87,7 @@ public final class WorldDrawImpl implements WorldDraw {
         if (throughWalls) RenderSystem.disableDepthTest();
         else RenderSystem.enableDepthTest();
         if (lines) RenderSystem.lineWidth(2f);
-        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+        ShaderRef.positionColor();
         BufferUploader.drawWithShader(mesh);
         RenderSystem.lineWidth(1f);
         RenderSystem.enableDepthTest();

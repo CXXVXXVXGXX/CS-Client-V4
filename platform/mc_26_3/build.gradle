@@ -7,6 +7,15 @@ ext.mcVersion = "26.3"
 ext.mcJava = 25
 ext.mcLoader = "0.20.1"
 ext.mcMappings = false
+ext.mcExcludeRaw = ""
+ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
+
+// From 26.1 Minecraft ships unobfuscated: there are no client mappings and no intermediary.
+// Loom has to be told to work without remapping, and it reads this per-project flag after
+// evaluation, so setting the extra property here is enough (and stays local to this module).
+if (!mcMappings) {
+    ext["fabric.loom.disableObfuscation"] = true
+}
 
 base { archivesName = "coolclient-" + mcVersion }
 
@@ -50,7 +59,9 @@ def keep = { File root, File f, Set<String> shadowed ->
 }
 
 tasks.withType(JavaCompile).configureEach {
-    source = source.filter { File f -> keep(baseJavaDir, f, shadowJava) }
+    source = source.filter { File f ->
+        keep(baseJavaDir, f, shadowJava) && !mcExclude.contains(relOf(baseJavaDir, f))
+    }
     options.encoding = "UTF-8"
     options.release = mcJava
 }

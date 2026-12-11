@@ -1,3 +1,4 @@
+import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -13,7 +14,6 @@ import dev.coolclient.core.api.ItemRef;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
@@ -78,7 +78,7 @@ public final class RendererImpl implements GuiRenderer {
     @Override
     public void beginTriangles() {
         beginState();
-        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+        ShaderRef.positionColor();
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         vertices = 0;
     }
@@ -97,7 +97,7 @@ public final class RendererImpl implements GuiRenderer {
     @Override
     public void beginTextured(int texture, boolean linear) {
         beginState();
-        RenderSystem.setShader(CoreShaders.POSITION_TEX_COLOR);
+        ShaderRef.positionTexColor();
         RenderSystem.setShaderTexture(0, textures.glId(texture));
         buffer = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
         vertices = 0;

@@ -1,3 +1,4 @@
+import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,7 +13,6 @@ import dev.coolclient.core.CoolClient;
 import dev.coolclient.core.modules.visual.BlockOutline;
 import dev.coolclient.mc.Hooks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -60,7 +60,7 @@ public abstract class LevelRendererMixin {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
-        RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+        ShaderRef.positionColor();
         BufferBuilder bb = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
         float x1 = (float) b.minX, y1 = (float) b.minY, z1 = (float) b.minZ, x2 = (float) b.maxX, y2 = (float) b.maxY, z2 = (float) b.maxZ;
         float[][] faces = {

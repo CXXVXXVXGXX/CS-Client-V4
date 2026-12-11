@@ -16,9 +16,16 @@ rootProject.name = "cool-client"
 include "core"
 
 // One Gradle module per modern Minecraft version (see gradle/versions.gradle).
+// -PmcOnly=1.21.4 includes just that version, so a per-version CI job never configures (or
+// downloads) the other Minecraft releases.
+def onlyMc = gradle.startParameter.projectProperties.get("mcOnly")?.toString()
+def wanted = { String v -> onlyMc == null || onlyMc.isEmpty() || onlyMc == v || onlyMc == "mc_" + v.replace(".", "_") }
+
 file("gradle/versions.gradle").text.readLines().findAll { it.contains('[v: "') }.each { line ->
     def v = (line =~ /v: "([^"]+)"/)[0][1]
-    include ":platform:mc_" + v.replace(".", "_")
+    if (wanted(v)) {
+        include ":platform:mc_" + v.replace(".", "_")
+    }
 }
 
 // 1.8.9 is a standalone build (platform/v1_8_9) because it needs the legacy loom plugin.

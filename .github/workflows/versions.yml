@@ -65,7 +65,7 @@ jobs:
         run: |
           set -o pipefail
           ID="mc_$(echo '${{ matrix.v }}' | tr '.' '_')"
-          ./gradlew ":platform:${ID}:build" --stacktrace 2>&1 | tee build.log
+          ./gradlew ":platform:${ID}:build" -PmcOnly='${{ matrix.v }}' --stacktrace 2>&1 | tee build.log
           echo "id=${ID}" >> "$GITHUB_OUTPUT"
 
       - name: Collect jar

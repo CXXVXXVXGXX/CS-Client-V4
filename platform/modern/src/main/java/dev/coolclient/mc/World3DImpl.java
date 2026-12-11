@@ -1,3 +1,4 @@
+import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc;
 
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,7 +13,6 @@ import dev.coolclient.core.waypoint.WaypointManager;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.CoreShaders;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -47,7 +47,7 @@ public final class World3DImpl {
                         com.mojang.blaze3d.platform.GlStateManager.DestFactor.ONE);
                 RenderSystem.disableCull();
                 RenderSystem.depthMask(false);
-                RenderSystem.setShader(CoreShaders.POSITION_COLOR);
+                ShaderRef.positionColor();
                 BufferBuilder b = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
                 int c = (w.color & 0xFFFFFF) | 0x60000000, top = w.color & 0xFFFFFF;
                 float r = 0.2f, y0 = (float) (mc.level.getMinY() - cam.y), y1 = (float) (mc.level.getMaxY() - cam.y);

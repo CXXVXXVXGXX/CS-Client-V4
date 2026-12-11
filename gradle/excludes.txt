@@ -1,0 +1,8 @@
+# Base files dropped from a version's compile (paths are relative to
+# platform/modern/src/main/java, semicolon separated). Use when the shared base touches a class
+# that does not exist in that Minecraft version yet.
+#
+# 1.21 / 1.21.1: no entity render states, no CoreShaders, no SkyRenderer / ToastManager /
+# FramerateLimitTracker. Those features come back when their overlays are written.
+1.21|dev/coolclient/mc/mixin/FramerateLimitTrackerMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/ToastManagerMixin.java;dev/coolclient/mc/mixin/PlayerRenderStateMixin.java;dev/coolclient/mc/mixin/PlayerRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRenderStateMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java
+1.21.1|dev/coolclient/mc/mixin/FramerateLimitTrackerMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/ToastManagerMixin.java;dev/coolclient/mc/mixin/PlayerRenderStateMixin.java;dev/coolclient/mc/mixin/PlayerRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRenderStateMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java
