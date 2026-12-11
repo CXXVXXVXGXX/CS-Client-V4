@@ -91,25 +91,3 @@ public abstract class ItemInHandRendererMixin {
         offHandHeight = oOffHandHeight = 1f;
     }
 }
- player.isUsingItem() && player.getUsedItemHand() == hand;
-        if (t.onlyIdle.on() && blocking) return;
-        pose.translate(0f, -t.lower.f(), 0f);
-        float s = t.scale.f();
-        pose.scale(s, s, s);
-    }
-
-    // ---------------------------------------------------------------- no re-equip animation
-
-    @Inject(method = "tick", at = @At("TAIL"))
-    private void cool$noEquip(CallbackInfo ci) {
-        if (!Hooks.ready()) return;
-        ViewModel vm = CoolClient.get().modules().get(ViewModel.class);
-        if (vm == null || !vm.isEnabled() || !vm.noEquipAnimation.on()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-        mainHandItem = mc.player.getMainHandItem();
-        offHandItem = mc.player.getOffhandItem();
-        mainHandHeight = oMainHandHeight = 1f;
-        offHandHeight = oOffHandHeight = 1f;
-    }
-}
