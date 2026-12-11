@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
     @Inject(method = "keyPress", at = @At("HEAD"), cancellable = true)
-    private void cool$key(long window, int key, int scancode, int action, int mods, CallbackInfo ci) {
+    private void cool$key(long window, int action, net.minecraft.client.input.KeyEvent event, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (!Hooks.ready() || window != mc.getWindow().handle() || mc.gui.screen() != null || action == 2) return;
-        if (CoolClient.get().onKey(key, action == 1)) ci.cancel();
+        if (CoolClient.get().onKey(event.key(), action == 1)) ci.cancel();
     }
 }
