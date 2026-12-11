@@ -1,75 +1,72 @@
 plugins {
-    id "net.fabricmc.fabric-loom-remap"
+    id "net.fabricmc.fabric-loom-remap" version "1.20.1"
 }
 
 // GENERATED FILE — edit gradle/mc-module.gradle.template and re-run tools/gen-modules.sh
 ext.mcVersion = "1.21.1"
 ext.mcJava = 21
-ext.mcLoader = "0.18.3"
+ext.mcLoader = "0.20.1"
 ext.mcMappings = true
 ext.mcExcludeRaw = "dev/coolclient/mc/mixin/FramerateLimitTrackerMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/ToastManagerMixin.java;dev/coolclient/mc/mixin/PlayerRenderStateMixin.java;dev/coolclient/mc/mixin/PlayerRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRenderStateMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java"
 ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
 
-// From 26.1 Minecraft ships unobfuscated: there are no client mappings and no intermediary.
-// Loom has to be told to work without remapping, and it reads this per-project flag after
-// evaluation, so setting the extra property here is enough (and stays local to this module).
-if (!mcMappings) {
-    ext["fabric.loom.disableObfuscation"] = true
-}
+// Overlay chain: the shared group overlay first, the exact version on top of it.
+ext.mcOverlay = "1.21"
+ext.mcOverlays = (mcOverlay == mcVersion) ? [mcVersion] : [mcOverlay, mcVersion]
 
 base { archivesName = "coolclient-" + mcVersion }
 
+repositories {
+    maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
+    mavenCentral()
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:" + mcVersion
+    // 26.1+ is distributed unobfuscated, so those modules use fabric-loom (no-remap) and
+    // declare no mappings at all.
     if (mcMappings) mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:" + mcLoader
 }
 
 def baseJavaDir = rootProject.file("platform/modern/src/main/java")
 def baseResDir  = rootProject.file("platform/modern/src/main/resources")
-def verRoot     = rootProject.file("platform/modern/ver/" + mcVersion)
-def verJavaDir  = new File(verRoot, "java")
-def verResDir   = new File(verRoot, "resources")
+def overlayJavaDirs = mcOverlays.collect { rootProject.file("platform/modern/ver/${it}/java") }
+def overlayResDirs  = mcOverlays.collect { rootProject.file("platform/modern/ver/${it}/resources") }
 
-sourceSets.main.java.srcDirs = [baseJavaDir]
-sourceSets.main.java.srcDir(rootProject.coreSrc)
-if (verJavaDir.exists()) sourceSets.main.java.srcDir verJavaDir
+// Loom needs a single source root per language, so the base tree, the shared core and the
+// version overlays are merged into build/coolclient. Overlay files win over the base file with
+// the same relative path (later copy specs are written last).
+def mergedJava = layout.buildDirectory.dir("coolclient/merged/java").get().asFile
+def mergedRes  = layout.buildDirectory.dir("coolclient/merged/resources").get().asFile
 
-sourceSets.main.resources.srcDirs = [baseResDir]
-sourceSets.main.resources.srcDir(rootProject.coreRes)
-if (verResDir.exists()) sourceSets.main.resources.srcDir verResDir
-
-// A file in the version overlay replaces the base file with the same relative path.
-def relativePaths = { File dir ->
-    def out = new HashSet<String>()
-    if (dir != null && dir.isDirectory()) {
-        dir.eachFileRecurse { f ->
-            if (f.isFile()) out.add(dir.toPath().relativize(f.toPath()).toString().replace('\\', '/'))
-        }
-    }
-    return out
-}
-def shadowJava = relativePaths(verJavaDir)
-def shadowRes  = relativePaths(verResDir)
-def relOf = { File root, File f ->
-    root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
-}
-def keep = { File root, File f, Set<String> shadowed ->
-    !(f.absolutePath.startsWith(root.absolutePath) && shadowed.contains(relOf(root, f)))
+def mergeJava = tasks.register("mergeJavaSources", Sync) {
+    duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.INCLUDE
+    into(mergedJava)
+    from(baseJavaDir) { exclude(mcExclude) }
+    from(rootProject.coreSrc)
+    overlayJavaDirs.each { d -> if (d.isDirectory()) from(d) }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    source = source.filter { File f ->
-        keep(baseJavaDir, f, shadowJava) && !mcExclude.contains(relOf(baseJavaDir, f))
-    }
+def mergeRes = tasks.register("mergeResources", Sync) {
+    duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.INCLUDE
+    into(mergedRes)
+    from(baseResDir)
+    from(rootProject.coreRes)
+    overlayResDirs.each { d -> if (d.isDirectory()) from(d) }
+}
+
+sourceSets.main.java.setSrcDirs([mergedJava])
+sourceSets.main.resources.setSrcDirs([mergedRes])
+
+tasks.named("compileJava") {
+    dependsOn(mergeJava)
     options.encoding = "UTF-8"
     options.release = mcJava
 }
 
-tasks.named("processResources", ProcessResources) {
-    inputs.property "version", project.version
-    inputs.property "mcversion", mcVersion
-    source = source.filter { File f -> keep(baseResDir, f, shadowRes) }
+tasks.named("processResources") {
+    dependsOn(mergeRes)
     filesMatching("fabric.mod.json") {
         expand version: project.version, mcversion: mcVersion, mcjava: mcJava
     }

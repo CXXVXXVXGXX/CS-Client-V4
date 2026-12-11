@@ -45,8 +45,7 @@
     "ScreenInvoker",
     "ScreenMixin",
     "SoundEngineMixin",
-    "TextureAtlasMixin",
-    "ToastManagerMixin"
+    "TextureAtlasMixin"
   ],
   "injectors": {
     "defaultRequire": 1

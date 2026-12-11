@@ -1,7 +1,3 @@
-plugins {
-    id "net.fabricmc.fabric-loom-remap" version "${loom_version}" apply false
-}
-
 allprojects {
     version = rootProject.mod_version
     group = rootProject.maven_group
