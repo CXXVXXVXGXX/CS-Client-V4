@@ -39,6 +39,13 @@ public final class TexturesImpl implements Textures {
         for (int i = 0; i < n; i++) img.setPixel(i % w, i / w, argb[i]);
     }
 
+    private static java.nio.IntBuffer pixelBuffer(NativeImage img) {
+        int[] px = img.getPixels();
+        java.nio.IntBuffer buf = org.lwjgl.system.MemoryUtil.memAllocInt(px.length);
+        buf.put(px).flip();
+        return buf;
+    }
+
     private static void uploadGl(Tex tex, NativeImage img, boolean linear) {
         if (tex.glTex == 0) {
             tex.glTex = GL11.glGenTextures();
@@ -47,12 +54,22 @@ public final class TexturesImpl implements Textures {
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, linear ? GL11.GL_LINEAR : GL11.GL_NEAREST);
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_S, GL12.GL_CLAMP_TO_EDGE);
             GL11.glTexParameteri(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_WRAP_T, GL12.GL_CLAMP_TO_EDGE);
-            GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, tex.width, tex.height, 0,
-                    GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, img.getPixelBytes());
+            java.nio.IntBuffer buf = pixelBuffer(img);
+            try {
+                GL11.glTexImage2D(GL11.GL_TEXTURE_2D, 0, GL11.GL_RGBA8, tex.width, tex.height, 0,
+                        GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buf);
+            } finally {
+                org.lwjgl.system.MemoryUtil.memFree(buf);
+            }
         } else {
             GL11.glBindTexture(GL11.GL_TEXTURE_2D, tex.glTex);
-            GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, tex.width, tex.height,
-                    GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, img.getPixelBytes());
+            java.nio.IntBuffer buf = pixelBuffer(img);
+            try {
+                GL11.glTexSubImage2D(GL11.GL_TEXTURE_2D, 0, 0, 0, tex.width, tex.height,
+                        GL11.GL_RGBA, GL11.GL_UNSIGNED_BYTE, buf);
+            } finally {
+                org.lwjgl.system.MemoryUtil.memFree(buf);
+            }
         }
         GL11.glBindTexture(GL11.GL_TEXTURE_2D, 0);
     }
