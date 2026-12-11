@@ -118,7 +118,12 @@ final class GameStateImpl implements GameState {
 
     @Override
     public ItemRef armor(int slot) {
-        return player() == null ? ItemRef.EMPTY : ItemRefImpl.of(player().getInventory().armor.get(slot));
+        // Vanilla slot order: 0 boots, 1 leggings, 2 chestplate, 3 helmet.
+        if (player() == null) return ItemRef.EMPTY;
+        net.minecraft.world.entity.EquipmentSlot[] slots = {
+                net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS,
+                net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD};
+        return ItemRefImpl.of(player().getItemBySlot(slots[slot]));
     }
 
     @Override
@@ -136,8 +141,12 @@ final class GameStateImpl implements GameState {
             if (it != null) items.add(it);
         }
         int total = 0;
-        for (ItemStack s : player().getInventory().items) if (!s.isEmpty() && items.contains(s.getItem())) total += s.getCount();
-        for (ItemStack s : player().getInventory().offhand) if (!s.isEmpty() && items.contains(s.getItem())) total += s.getCount();
+        for (int i = 0; i < 36; i++) {
+            ItemStack s = player().getInventory().getItem(i);
+            if (!s.isEmpty() && items.contains(s.getItem())) total += s.getCount();
+        }
+        ItemStack off = player().getOffhandItem();
+        if (!off.isEmpty() && items.contains(off.getItem())) total += off.getCount();
         return total;
     }
 
@@ -301,8 +310,12 @@ final class GameStateImpl implements GameState {
     public List<ItemRef> inventory() {
         if (player() == null) return Collections.emptyList();
         List<ItemRef> out = new ArrayList<ItemRef>();
-        for (ItemStack s : player().getInventory().items) if (!s.isEmpty()) out.add(ItemRefImpl.of(s));
-        for (ItemStack s : player().getInventory().offhand) if (!s.isEmpty()) out.add(ItemRefImpl.of(s));
+        for (int i = 0; i < 36; i++) {
+            ItemStack s = player().getInventory().getItem(i);
+            if (!s.isEmpty()) out.add(ItemRefImpl.of(s));
+        }
+        ItemStack off = player().getOffhandItem();
+        if (!off.isEmpty()) out.add(ItemRefImpl.of(off));
         return out;
     }
 

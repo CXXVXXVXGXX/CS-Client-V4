@@ -136,7 +136,10 @@ public final class PlatformImpl implements Platform {
     /** The multiplayer server last joined, for Reconnect. */
     public static net.minecraft.client.multiplayer.ServerData lastServer;
 
-    @Override public String gpuName() { return com.mojang.blaze3d.platform.GlUtil.getRenderer(); }
+    @Override public String gpuName() {
+        String s = org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER);
+        return s == null ? "unknown" : s;
+    }
 
     @Override
     public File singleplayerWorldDir() {
