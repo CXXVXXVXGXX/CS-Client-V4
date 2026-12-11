@@ -1,21 +1,17 @@
 package dev.coolclient.mc;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import dev.coolclient.core.api.Input;
-import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
+/** 26.x uses SDL input: key state is polled by value, mouse buttons are event-driven only. */
 final class InputImpl implements Input {
-    private static Window window() { return Minecraft.getInstance().getWindow(); }
-
     @Override
-    public boolean isKeyDown(int glfwKey) {
-        return glfwKey > 0 && InputConstants.isKeyDown(window(), glfwKey);
+    public boolean isKeyDown(int key) {
+        return key > 0 && InputConstants.isKeyDown(key);
     }
 
     @Override
     public boolean isMouseDown(int button) {
-        return button >= 0 && GLFW.glfwGetMouseButton(window().handle(), button) == GLFW.GLFW_PRESS;
+        return false;
     }
 }

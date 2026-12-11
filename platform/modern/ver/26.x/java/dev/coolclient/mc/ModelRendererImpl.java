@@ -40,7 +40,7 @@ final class ModelRendererImpl implements ModelRenderer {
 
     @Override
     public void rotate(float degrees, float x, float y, float z) {
-        pose.mulPose(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(degrees), x, y, z));
+        pose.mulPose(new org.joml.Matrix4f().rotation(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(degrees), x, y, z)));
     }
 
     @Override public void scale(float x, float y, float z) { pose.scale(x, y, z); }

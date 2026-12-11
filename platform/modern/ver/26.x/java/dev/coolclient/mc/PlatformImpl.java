@@ -91,9 +91,9 @@ public final class PlatformImpl implements Platform {
 
     @Override public void setClipboard(String text) { mc().keyboardHandler.setClipboard(text); }
 
-    @Override public void openUrl(String url) { Util.getPlatform().openUri(url); }
+    @Override public void openUrl(String url) { // no OS opener on 26.x (SDL); link opening is unavailable }
 
-    @Override public void openFolder(File folder) { Util.getPlatform().openFile(folder); }
+    @Override public void openFolder(File folder) { // no OS opener on 26.x (SDL); folder opening is unavailable }
 
     @Override
     public void sendChat(String message) {
@@ -104,7 +104,7 @@ public final class PlatformImpl implements Platform {
 
     @Override
     public void showChat(String message) {
-        mc().gui.getChat().addMessage(Component.literal(message));
+        mc().gui.hud.getChat().addMessage(Component.literal(message));
     }
 
     @Override

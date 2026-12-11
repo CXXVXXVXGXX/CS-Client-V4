@@ -92,7 +92,7 @@ final class GameStateImpl implements GameState {
     @Override
     public String biome() {
         String path = player().level().getBiome(player().blockPosition()).unwrapKey()
-                .map(k -> k.location().getPath()).orElse("unknown");
+                .map(k -> k.identifier().getPath()).orElse("unknown");
         StringBuilder sb = new StringBuilder();
         for (String part : path.split("_")) {
             if (part.isEmpty()) continue;
@@ -104,7 +104,7 @@ final class GameStateImpl implements GameState {
 
     @Override
     public String dimension() {
-        return player() == null ? "overworld" : player().level().dimension().location().getPath();
+        return player() == null ? "overworld" : player().level().dimension().identifier().getPath();
     }
 
     @Override public long worldTime() { return mc().level == null ? 0 : mc().level.getOverworldClockTime(); }
@@ -168,7 +168,7 @@ final class GameStateImpl implements GameState {
         List<EffectInfo> out = new ArrayList<EffectInfo>();
         for (MobEffectInstance inst : player().getActiveEffects()) {
             if (!inst.isVisible()) continue;
-            String id = inst.getEffect().unwrapKey().map(k -> k.location().toString()).orElse("unknown");
+            String id = inst.getEffect().unwrapKey().map(k -> k.identifier().toString()).orElse("unknown");
             out.add(new EffectInfo(id, inst.getEffect().value().getDisplayName().getString(), inst.getAmplifier(),
                     inst.isInfiniteDuration() ? -1 : inst.getDuration(), inst.getEffect().value().isBeneficial(), inst.getEffect()));
         }
@@ -226,7 +226,7 @@ final class GameStateImpl implements GameState {
         if (k == null || k.isUnbound()) return Keys.NONE;
         InputConstants.Key key = ((KeyMappingAccessor) k).cool$getKey();
         if (key.getType() == InputConstants.Type.MOUSE) return Keys.mouse(key.getValue());
-        if (key.getType() == InputConstants.Type.KEYSYM) return key.getValue();
+        if (key.getType() == InputConstants.Type.KEYBOARD) return key.getValue();
         return Keys.NONE;
     }
 
