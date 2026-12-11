@@ -1,0 +1,34 @@
+package dev.coolclient.mc.mixin;
+
+import dev.coolclient.core.CoolClient;
+import dev.coolclient.core.modules.utility.UtilityModules;
+import dev.coolclient.mc.Hooks;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+
+/** Nick Hider for plain-string text on 26.x (prepareText replaced drawInBatch). */
+@Mixin(Font.class)
+public abstract class FontMixin {
+    @Unique
+    private static String cool$nick(String text) {
+        if (text == null || !Hooks.ready()) return text;
+        UtilityModules.NickHider n = CoolClient.get().modules().get(UtilityModules.NickHider.class);
+        if (n == null || !n.isEnabled()) return text;
+        return n.apply(text, Minecraft.getInstance().getUser().getName());
+    }
+
+    @ModifyVariable(method = "prepareText(Ljava/lang/String;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;",
+            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private String cool$prepare(String text) {
+        return cool$nick(text);
+    }
+
+    @ModifyVariable(method = "width(Ljava/lang/String;)I", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    private String cool$width(String text) {
+        return cool$nick(text);
+    }
+}

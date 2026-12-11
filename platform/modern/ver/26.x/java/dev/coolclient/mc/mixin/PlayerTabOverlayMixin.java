@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerTabOverlay.class)
 public abstract class PlayerTabOverlayMixin {
-    @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
     private void cool$numericPing(GuiGraphicsExtractor g, int width, int x, int y, PlayerInfo info, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         UtilityModules.TabListTweaks t = CoolClient.get().modules().get(UtilityModules.TabListTweaks.class);
