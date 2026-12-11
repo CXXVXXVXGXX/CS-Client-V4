@@ -7,7 +7,7 @@ ext.mcVersion = "26.1.2"
 ext.mcJava = 25
 ext.mcLoader = "0.20.1"
 ext.mcMappings = false
-ext.mcExcludeRaw = "dev/coolclient/mc/mixin/RenderStateShardMixin.java;dev/coolclient/mc/mixin/RenderSystemMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/GuiGraphicsMixin.java;dev/coolclient/mc/mixin/AbstractContainerScreenMixin.java;dev/coolclient/mc/mixin/LevelRendererMixin.java;dev/coolclient/mc/mixin/ItemInHandRendererMixin.java;dev/coolclient/mc/ChamsBuffers.java;dev/coolclient/mc/mixin/ChatComponentMixin.java;dev/coolclient/mc/mixin/BlockEntityRenderDispatcherMixin.java;dev/coolclient/mc/mixin/LightTextureMixin.java;dev/coolclient/mc/mixin/EndCrystalRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java;dev/coolclient/mc/mixin/EntityRenderDispatcherMixin.java"
+ext.mcExcludeRaw = "dev/coolclient/mc/mixin/RenderStateShardMixin.java;dev/coolclient/mc/mixin/RenderSystemMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/GuiGraphicsMixin.java;dev/coolclient/mc/mixin/AbstractContainerScreenMixin.java;dev/coolclient/mc/mixin/LevelRendererMixin.java;dev/coolclient/mc/mixin/ItemInHandRendererMixin.java;dev/coolclient/mc/ChamsBuffers.java;dev/coolclient/mc/mixin/ChatComponentMixin.java;dev/coolclient/mc/mixin/BlockEntityRenderDispatcherMixin.java;dev/coolclient/mc/mixin/LightTextureMixin.java;dev/coolclient/mc/mixin/EndCrystalRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java;dev/coolclient/mc/mixin/EntityRenderDispatcherMixin.java;dev/coolclient/mc/mixin/EntityRendererMixin.java"
 ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
 
 // Overlay chain: the shared group overlay first, the exact version on top of it.

@@ -17,7 +17,6 @@
     "EndCrystalRendererMixin",
     "EntityMixin",
     "EntityRenderDispatcherMixin",
-    "EntityRendererMixin",
     "FogRendererMixin",
     "FontMixin",
     "FramerateLimitTrackerMixin",
