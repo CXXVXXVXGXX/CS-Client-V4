@@ -132,7 +132,7 @@ public final class RendererImpl implements GuiRenderer {
         g.pose().pushPose();
         g.pose().translate(x, y, 0f);
         g.pose().scale(size / 18f, size / 18f, 1f);
-        g.blitSprite(sprite, 0, 0, 18, 18, -1);
+        g.blit(0, 0, 0, 18, 18, sprite);
         g.pose().popPose();
     }
 

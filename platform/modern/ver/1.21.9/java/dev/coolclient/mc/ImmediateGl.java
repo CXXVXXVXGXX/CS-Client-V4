@@ -280,7 +280,8 @@ public final class ImmediateGl {
         if (world) {
             GameRenderer gr = mc.gameRenderer;
             Camera cam = gr.getMainCamera();
-            float fov = cam != null ? gr.getFov(cam, 0f, true) : mc.options.fov().get().floatValue();
+            // GameRenderer.getFov is private in 1.21.6; the configured FOV misses dynamic effects only.
+            float fov = mc.options.fov().get().floatValue();
             return new Matrix4f(gr.getProjectionMatrix(fov));
         }
         Window w = mc.getWindow();

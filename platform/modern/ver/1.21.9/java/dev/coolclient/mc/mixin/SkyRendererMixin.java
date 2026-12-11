@@ -29,7 +29,7 @@ public abstract class SkyRendererMixin {
         GameRenderer gr = mc.gameRenderer;
         Camera cam = gr.getMainCamera();
         if (cam != null) {
-            gr.getProjectionMatrix(gr.getFov(cam, 0f, true)).get(cool$projection);
+            gr.getProjectionMatrix(mc.options.fov().get().floatValue()).get(cool$projection);
             new Matrix4f().rotation(cam.rotation().conjugate(new Quaternionf())).get(cool$modelView);
         } else {
             new Matrix4f().identity().get(cool$modelView);

@@ -129,10 +129,10 @@ public final class GpuImpl implements Gpu {
         matrix.set(new Matrix4f().ortho(0f, w.getGuiScaledWidth(), w.getGuiScaledHeight(), 0f, -1000f, 1000f));
         if (gui != null) {
             org.joml.Matrix3x2fStack s = gui.pose();
-            Matrix4f p = new Matrix4f();
-            p.m00 = s.m00; p.m10 = s.m10; p.m20 = s.m20;
-            p.m01 = s.m01; p.m11 = s.m11; p.m21 = s.m21;
-            p.m22 = 1f; p.m33 = 1f;
+            Matrix4f p = new Matrix4f(s.m00, s.m01, 0f, 0f,
+                    s.m10, s.m11, 0f, 0f,
+                    0f, 0f, 1f, 0f,
+                    s.m20, s.m21, 0f, 1f);
             matrix.mul(p);
         }
         return matrix.get(matrixArray);

@@ -52,7 +52,7 @@ public abstract class AbstractContainerScreenMixin {
         Font font = Minecraft.getInstance().font;
         g.pose().pushMatrix();
         g.pose().translate(0f, 0f);
-        TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, TooltipRenderUtil.BACKGROUND_SPRITE);
+        TooltipRenderUtil.renderTooltipBackground(g, x, y, w, h, net.minecraft.resources.ResourceLocation.withDefaultNamespace("tooltip/background"));
         for (int i = 0; i < 27; i++) {
             int sx = x + (i % 9) * 18 + 1, sy = y + (i / 9) * 18 + 1;
             g.fill(sx, sy, sx + 16, sy + 16, 0x30FFFFFF);
