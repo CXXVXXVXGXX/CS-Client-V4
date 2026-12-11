@@ -11,11 +11,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MouseHandler.class)
 public abstract class MouseHandlerMixin {
-    @Inject(method = "onPress", at = @At("HEAD"))
-    private void cool$press(long window, int button, int action, int mods, CallbackInfo ci) {
+    @Inject(method = "onButton", at = @At("HEAD"))
+    private void cool$press(long window, net.minecraft.client.input.MouseButtonInfo info, int action, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (!Hooks.ready() || window != mc.getWindow().handle() || mc.screen != null) return;
-        CoolClient.get().onMouseButton(button, action == 1);
+        CoolClient.get().onMouseButton(info.button(), action == 1);
     }
 
     @org.spongepowered.asm.mixin.injection.Redirect(method = "onScroll", at = @At(value = "INVOKE",

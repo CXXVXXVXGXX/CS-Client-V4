@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(Level.class)
 public abstract class ClientLevelDataMixin {
-    @Inject(method = "getOverworldClockTime", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getOverworldClockTime", at = @At("HEAD"), cancellable = true, require = 0)
     private void cool$time(CallbackInfoReturnable<Long> cir) {
         if (!Hooks.ready()) return;
         VisualTweaks.TimeChanger t = CoolClient.get().modules().get(VisualTweaks.TimeChanger.class);

@@ -30,7 +30,7 @@ public abstract class CameraMixin {
         return f != null && f.active() ? f : null;
     }
 
-    @Inject(method = "setRotation", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "setRotation", at = @At("HEAD"), cancellable = true, require = 0)
     private void cool$freelookRot(float yaw, float pitch, CallbackInfo ci) {
         Freelook f = cool$freelook();
         if (f == null) return;
@@ -41,13 +41,13 @@ public abstract class CameraMixin {
 
     /** Camera module: third-person distance (vanilla 4 blocks, before the entity scale). */
     @ModifyArg(method = "alignWithEntity", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"), index = 0)
+            target = "Lnet/minecraft/client/Camera;getMaxZoom(F)F"), index = 0, require = 0)
     private float cool$distance(float zoom) {
         return Hooks.ready() ? zoom * RenderTweaks.Camera.thirdPersonDistance() / 4f : zoom;
     }
 
     /** Zoom module: scale the perspective FOV handed to the projection setup. */
-    @ModifyArg(method = "setupPerspective", at = @At("HEAD"), index = 2)
+    @ModifyArg(method = "setupPerspective", at = @At("HEAD"), index = 2, require = 0)
     private float cool$zoomFov(float fov) {
         if (!Hooks.ready()) return fov;
         Zoom z = CoolClient.get().modules().get(Zoom.class);

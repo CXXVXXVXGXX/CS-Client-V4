@@ -22,7 +22,7 @@ public abstract class FontMixin {
     }
 
     @ModifyVariable(method = "prepareText(Ljava/lang/String;FFIZI)Lnet/minecraft/client/gui/Font$PreparedText;",
-            at = @At("HEAD"), argsOnly = true, ordinal = 0)
+            at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
     private String cool$prepare(String text) {
         return cool$nick(text);
     }
