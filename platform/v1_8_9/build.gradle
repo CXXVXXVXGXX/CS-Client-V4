@@ -1,7 +1,10 @@
 plugins {
-    id "net.fabricmc.fabric-loom-remap"
-    id "legacy-looming"
+    id "net.fabricmc.fabric-loom-remap" version "1.16-SNAPSHOT"
+    id "legacy-looming" version "1.16-SNAPSHOT"
 }
+
+version = mod_version
+group = maven_group
 
 base { archivesName = "coolclient-1.8.9" }
 
@@ -27,9 +30,9 @@ loom {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${rootProject.legacy_minecraft_version}"
-    mappings(legacy.yarn(rootProject.legacy_minecraft_version, rootProject.legacy_yarn_build))
-    modImplementation "net.fabricmc:fabric-loader:${rootProject.loader_version}"
+    minecraft "com.mojang:minecraft:${legacy_minecraft_version}"
+    mappings(legacy.yarn(legacy_minecraft_version, legacy_yarn_build))
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
 }
 
 repositories {
@@ -55,8 +58,8 @@ tasks.register("prodClient", net.fabricmc.loom.task.prod.ClientProductionRunTask
     if (project.hasProperty("selftest")) jvmArgs.add("-Dcoolclient.selftest=true")
 }
 
-sourceSets.main.java.srcDir(rootProject.coreSrc)
-sourceSets.main.resources.srcDir(rootProject.coreRes)
+sourceSets.main.java.srcDir(file("../../core/src/main/java"))
+sourceSets.main.resources.srcDir(file("../../core/src/main/resources"))
 
 processResources {
     inputs.property "version", project.version

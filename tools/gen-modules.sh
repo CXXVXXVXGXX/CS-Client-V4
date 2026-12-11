@@ -3,11 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tpl=gradle/mc-module.gradle.template
-grep -oE '\[v: "[^"]+", +j: [0-9]+' gradle/versions.gradle | while read -r line; do
-  ver=$(printf '%s' "$line" | sed -E 's/.*"([^"]+)".*/\1/')
+grep -oE '\[v: "[^"]+", +j: [0-9]+, +l: "[^"]+", +m: (true|false)\]' gradle/versions.gradle | while read -r line; do
+  ver=$(printf '%s' "$line" | sed -E 's/.*v: "([^"]+)".*/\1/')
   java=$(printf '%s' "$line" | sed -E 's/.*j: ([0-9]+).*/\1/')
+  loader=$(printf '%s' "$line" | sed -E 's/.*l: "([^"]+)".*/\1/')
+  map=$(printf '%s' "$line" | sed -E 's/.*m: (true|false).*/\1/')
   dir="platform/mc_${ver//./_}"
   mkdir -p "$dir"
-  sed -e "s/__MC_VERSION__/${ver}/" -e "s/__MC_JAVA__/${java}/" "$tpl" > "$dir/build.gradle"
-  echo "generated $dir/build.gradle (MC $ver, Java $java)"
+  sed -e "s/__MC_VERSION__/${ver}/" \
+      -e "s/__MC_JAVA__/${java}/" \
+      -e "s/__MC_LOADER__/${loader}/" \
+      -e "s/__MC_MAPPINGS__/${map}/" \
+      "$tpl" > "$dir/build.gradle"
+  echo "generated $dir/build.gradle (MC $ver, Java $java, loader $loader, mappings $map)"
 done

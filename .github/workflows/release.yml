@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/setup-node@v4
         with:
@@ -33,7 +33,9 @@ jobs:
       - name: API server tests
         run: node server/test.js
       - name: Build and test everything
-        run: ./gradlew build
+        run: |
+          ./gradlew build
+          ./gradlew -p platform/v1_8_9 build
       - name: Collect release files and checksums
         run: |
           mkdir release

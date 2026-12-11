@@ -1,11 +1,24 @@
-# Cool Client
+# CS Client V4
 
-A Lunar-style PvP client for **Minecraft 1.8.9** (classic PvP) and **1.21.4** (crystal PvP),
-shipped as a single Fabric mod per version. It includes 60+ modules, a drag-and-drop HUD,
-animated cosmetics, a custom main menu, 10 themes and shader skyboxes. The whole UI is drawn with
-GPU shaders: anti-aliased SDF shapes, frosted glass and animated backgrounds.
+A Lunar-style PvP client for **Minecraft 1.8.9** (classic PvP) and **every Fabric version from
+1.21 to 26.3** (modern / crystal PvP), shipped as one Fabric mod per version. It includes 60+
+modules, a drag-and-drop HUD, animated cosmetics, a custom main menu, 10 themes and shader
+skyboxes. The whole UI is drawn with GPU shaders: anti-aliased SDF shapes, frosted glass and
+animated backgrounds.
 
-![Cool Client main menu](docs/screenshots/main-menu.png)
+![CS Client V4 main menu](docs/screenshots/main-menu.png)
+
+## Supported Minecraft versions
+
+| Branch | Versions | Java |
+|---|---|---|
+| Legacy | 1.8.9 | 8 |
+| Modern | 1.21, 1.21.1, 1.21.2, 1.21.3, 1.21.4, 1.21.5, 1.21.6, 1.21.7, 1.21.8, 1.21.9, 1.21.10, 1.21.11 | 21 |
+| Modern | 26.1, 26.1.1, 26.1.2, 26.2, 26.3 | 25 |
+
+Every version is built by GitHub Actions in its own job (see
+[`.github/workflows/versions.yml`](.github/workflows/versions.yml)); the per-version status is
+visible on the Actions tab.
 
 ## Is it safe?
 
@@ -23,12 +36,12 @@ GPU shaders: anti-aliased SDF shapes, frosted glass and animated backgrounds.
 Download the jar for your Minecraft version from the
 [latest release](https://github.com/XonistReal/coolclient/releases/latest).
 
-### 1.21.4
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.16 or newer for 1.21.4.
-2. Put `coolclient-1.21.4-0.1.0-beta.jar` in `.minecraft/mods`.
-3. Launch the Fabric 1.21.4 profile.
+### 1.21 – 26.3
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.16 or newer for your Minecraft version.
+2. Put the matching `coolclient-<version>-<mod version>.jar` in `.minecraft/mods`.
+3. Launch that Fabric profile.
 
-Fabric API is **not** required (Cool Client works with or without it).
+Fabric API is **not** required (CS Client works with or without it).
 
 ### 1.8.9
 1. Install [Legacy Fabric](https://legacyfabric.net/) Loader 0.16 or newer for 1.8.9.
@@ -121,7 +134,12 @@ automated screenshot tour, which saves screenshots to `run/<version>/screenshots
 - `core/`: version-independent Java 8 code (modules, HUD, menus, cosmetics, config). The GLSL for
   the UI, backgrounds and skies is in `core/src/main/resources/assets/coolclient/shaders/`; each
   version only implements a small `Gpu` interface (compile a program, set uniforms, draw).
-- `platform/v1_8_9`, `platform/v1_21_4`: thin per-version layers (renderer + mixins).
+- `platform/modern/`: the shared modern platform (adapter + mixins, package `dev.coolclient.mc`).
+  Every 1.21+ jar is this one source tree, plus a per-version overlay in
+  `platform/modern/ver/<version>/` that replaces base files by relative path.
+- `platform/mc_<version>/`: the generated Gradle module for one Minecraft version
+  (`gradle/mc-module.gradle.template` + `tools/gen-modules.sh`).
+- `platform/v1_8_9`: the 1.8.9 platform (Legacy Fabric + Yarn), Java 8.
 - `launcher/`: the launcher (Java + LWJGL/OpenGL). It draws its UI with the client's own toolkit
   from `core`, so it looks like the in-game menus, and it bundles both client jars.
 - `server/`: the cosmetics/presence/entitlements API (zero dependencies, `node test.js`). Runs on

@@ -1,19 +1,24 @@
 pluginManagement {
     repositories {
         maven { name = "Fabric"; url = "https://maven.fabricmc.net/" }
-        maven { name = "Legacy Fabric"; url = "https://maven.legacyfabric.net/" }
         mavenCentral()
         gradlePluginPortal()
     }
 }
 
+plugins {
+    // Lets Gradle download the JDK a project asks for (core needs 21, the 26.x modules need 25).
+    id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
+}
+
 rootProject.name = "cool-client"
 
 include "core"
-include "platform:v1_8_9"
 
 // One Gradle module per modern Minecraft version (see gradle/versions.gradle).
 file("gradle/versions.gradle").text.readLines().findAll { it.contains('[v: "') }.each { line ->
     def v = (line =~ /v: "([^"]+)"/)[0][1]
     include ":platform:mc_" + v.replace(".", "_")
 }
+
+// 1.8.9 is a standalone build (platform/v1_8_9) because it needs the legacy loom plugin.

@@ -5,13 +5,15 @@ plugins {
 // GENERATED FILE — edit gradle/mc-module.gradle.template and re-run tools/gen-modules.sh
 ext.mcVersion = "26.3"
 ext.mcJava = 25
+ext.mcLoader = "0.20.1"
+ext.mcMappings = false
 
 base { archivesName = "coolclient-" + mcVersion }
 
 dependencies {
     minecraft "com.mojang:minecraft:" + mcVersion
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:" + rootProject.loader_version
+    if (mcMappings) mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:" + mcLoader
 }
 
 def baseJavaDir = rootProject.file("platform/modern/src/main/java")
@@ -62,6 +64,7 @@ tasks.named("processResources", ProcessResources) {
     }
 }
 
+// The build JVM is always Java 25 (26.x needs it); the bytecode level stays per Minecraft version.
 java {
-    toolchain { languageVersion = JavaLanguageVersion.of(mcJava) }
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
 }
