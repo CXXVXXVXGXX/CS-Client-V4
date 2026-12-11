@@ -225,7 +225,7 @@ final class GameStateImpl implements GameState {
         if (k == null || k.isUnbound()) return Keys.NONE;
         InputConstants.Key key = ((KeyMappingAccessor) k).cool$getKey();
         if (key.getType() == InputConstants.Type.MOUSE) return Keys.mouse(key.getValue());
-        if (key.getType() == InputConstants.Type.KEYBOARD) return key.getValue();
+        if (key.getType() == InputConstants.Type.KEYSYM) return key.getValue();
         return Keys.NONE;
     }
 

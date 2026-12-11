@@ -104,7 +104,7 @@ public final class PlatformImpl implements Platform {
 
     @Override
     public void showChat(String message) {
-        mc().gui.hud.getChat().addMessage(Component.literal(message));
+        mc().gui.hud.getChat().addClientSystemMessage(Component.literal(message));
     }
 
     @Override
