@@ -47,7 +47,7 @@ public abstract class CameraMixin {
     }
 
     /** Zoom module: scale the perspective FOV handed to the projection setup. */
-    @ModifyArg(method = "setupPerspective", at = @At("HEAD"), index = 2, require = 0)
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "setupPerspective", at = @At("HEAD"), argsOnly = true, ordinal = 2, require = 0)
     private float cool$zoomFov(float fov) {
         if (!Hooks.ready()) return fov;
         Zoom z = CoolClient.get().modules().get(Zoom.class);
