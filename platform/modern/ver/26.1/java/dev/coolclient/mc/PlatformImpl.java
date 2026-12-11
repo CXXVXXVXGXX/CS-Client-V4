@@ -91,9 +91,9 @@ public final class PlatformImpl implements Platform {
 
     @Override public void setClipboard(String text) { mc().keyboardHandler.setClipboard(text); }
 
-    @Override public void openUrl(String url) { // no OS opener on 26.x (SDL); link opening is unavailable }
+    @Override public void openUrl(String url) { /* no OS opener on 26.x (SDL) */ }
 
-    @Override public void openFolder(File folder) { // no OS opener on 26.x (SDL); folder opening is unavailable }
+    @Override public void openFolder(File folder) { /* no OS opener on 26.x (SDL) */ }
 
     @Override
     public void sendChat(String message) {
