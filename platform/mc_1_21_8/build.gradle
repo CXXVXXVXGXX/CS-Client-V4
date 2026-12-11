@@ -1,0 +1,67 @@
+plugins {
+    id "net.fabricmc.fabric-loom-remap"
+}
+
+// GENERATED FILE — edit gradle/mc-module.gradle.template and re-run tools/gen-modules.sh
+ext.mcVersion = "1.21.8"
+ext.mcJava = 21
+
+base { archivesName = "coolclient-" + mcVersion }
+
+dependencies {
+    minecraft "com.mojang:minecraft:" + mcVersion
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:" + rootProject.loader_version
+}
+
+def baseJavaDir = rootProject.file("platform/modern/src/main/java")
+def baseResDir  = rootProject.file("platform/modern/src/main/resources")
+def verRoot     = rootProject.file("platform/modern/ver/" + mcVersion)
+def verJavaDir  = new File(verRoot, "java")
+def verResDir   = new File(verRoot, "resources")
+
+sourceSets.main.java.srcDirs = [baseJavaDir]
+sourceSets.main.java.srcDir(rootProject.coreSrc)
+if (verJavaDir.exists()) sourceSets.main.java.srcDir verJavaDir
+
+sourceSets.main.resources.srcDirs = [baseResDir]
+sourceSets.main.resources.srcDir(rootProject.coreRes)
+if (verResDir.exists()) sourceSets.main.resources.srcDir verResDir
+
+// A file in the version overlay replaces the base file with the same relative path.
+def relativePaths = { File dir ->
+    def out = new HashSet<String>()
+    if (dir != null && dir.isDirectory()) {
+        dir.eachFileRecurse { f ->
+            if (f.isFile()) out.add(dir.toPath().relativize(f.toPath()).toString().replace('\\', '/'))
+        }
+    }
+    return out
+}
+def shadowJava = relativePaths(verJavaDir)
+def shadowRes  = relativePaths(verResDir)
+def relOf = { File root, File f ->
+    root.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+}
+def keep = { File root, File f, Set<String> shadowed ->
+    !(f.absolutePath.startsWith(root.absolutePath) && shadowed.contains(relOf(root, f)))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    source = source.filter { File f -> keep(baseJavaDir, f, shadowJava) }
+    options.encoding = "UTF-8"
+    options.release = mcJava
+}
+
+tasks.named("processResources", ProcessResources) {
+    inputs.property "version", project.version
+    inputs.property "mcversion", mcVersion
+    source = source.filter { File f -> keep(baseResDir, f, shadowRes) }
+    filesMatching("fabric.mod.json") {
+        expand version: project.version, mcversion: mcVersion, mcjava: mcJava
+    }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(mcJava) }
+}

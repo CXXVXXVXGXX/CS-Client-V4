@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "coolclient",
+  "version": "${version}",
+  "name": "CS Client V4",
+  "description": "Multi-version PvP client: shader-drawn UI, themes, skyboxes, 60+ legit modules and animated cosmetics.",
+  "authors": ["CS Client Team"],
+  "license": "GPL-3.0-only",
+  "contact": {
+    "homepage": "https://github.com/CXXVXXVXGXX/CS-Client-V4",
+    "sources": "https://github.com/CXXVXXVXGXX/CS-Client-V4",
+    "issues": "https://github.com/CXXVXXVXGXX/CS-Client-V4/issues"
+  },
+  "icon": "assets/coolclient/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.coolclient.mc.CoolClientMod"]
+  },
+  "mixins": ["coolclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "${mcversion}",
+    "java": ">=${mcjava}"
+  }
+}

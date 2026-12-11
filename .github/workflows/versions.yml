@@ -1,0 +1,93 @@
+# Builds the client for every targeted Minecraft version (1.21 -> 26.3).
+# Each version is its own job, so one broken version never hides the others.
+name: Versions
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional single MC version, e.g. 1.21.4"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.list.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: Read version list
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python3 - <<'PY'
+          import json, re, os
+          text = open("gradle/versions.gradle").read()
+          rows = re.findall(r'\[v:\s*"([^"]+)",\s*j:\s*(\d+)\]', text)
+          data = [{"v": v, "j": int(j)} for v, j in rows]
+          only = (os.environ.get("ONLY") or "").strip()
+          if only:
+              data = [d for d in data if d["v"] == only]
+          print("versions:", json.dumps(data))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("versions=" + json.dumps(data) + "\n")
+          PY
+
+  build:
+    name: MC ${{ matrix.v }}
+    needs: matrix
+    if: needs.matrix.outputs.versions != '[]' && needs.matrix.outputs.versions != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.versions) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK ${{ matrix.j }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "${{ matrix.j }}"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build ${{ matrix.v }}
+        id: build
+        run: |
+          set -o pipefail
+          ID="mc_$(echo '${{ matrix.v }}' | tr '.' '_')"
+          ./gradlew ":platform:${ID}:build" --stacktrace 2>&1 | tee build.log
+          echo "id=${ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Collect jar
+        if: success()
+        run: |
+          mkdir -p out
+          cp platform/mc_*/build/libs/coolclient-*.jar out/ 2>/dev/null || true
+          ls -la out || true
+
+      - name: Upload jar
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coolclient-${{ matrix.v }}
+          path: out/*.jar
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buildlog-${{ matrix.v }}
+          path: build.log
+          retention-days: 7

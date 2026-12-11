@@ -11,5 +11,9 @@ rootProject.name = "cool-client"
 
 include "core"
 include "platform:v1_8_9"
-include "platform:v1_21_4"
-include "launcher"
+
+// One Gradle module per modern Minecraft version (see gradle/versions.gradle).
+file("gradle/versions.gradle").text.readLines().findAll { it.contains('[v: "') }.each { line ->
+    def v = (line =~ /v: "([^"]+)"/)[0][1]
+    include ":platform:mc_" + v.replace(".", "_")
+}

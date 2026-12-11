@@ -1,0 +1,27 @@
+// Minecraft versions the modern platform is built for (1.21 -> 26.3).
+// `j` is the Java language level that version runs on (and that Gradle must use).
+ext.mcVersions = [
+    [v: "1.21",    j: 21],
+    [v: "1.21.1",  j: 21],
+    [v: "1.21.2",  j: 21],
+    [v: "1.21.3",  j: 21],
+    [v: "1.21.4",  j: 21],
+    [v: "1.21.5",  j: 21],
+    [v: "1.21.6",  j: 21],
+    [v: "1.21.7",  j: 21],
+    [v: "1.21.8",  j: 21],
+    [v: "1.21.9",  j: 21],
+    [v: "1.21.10", j: 21],
+    [v: "1.21.11", j: 21],
+    [v: "26.1",    j: 25],
+    [v: "26.1.1",  j: 25],
+    [v: "26.1.2",  j: 25],
+    [v: "26.2",    j: 25],
+    [v: "26.3",    j: 25],
+]
+
+/** Gradle project path for a Minecraft version: "1.21.4" -> ":platform:mc_1_21_4". */
+ext.mcProject = { String v -> ":platform:mc_" + v.replace(".", "_") }
+
+/** Directory name for a Minecraft version. */
+ext.mcDir = { String v -> "mc_" + v.replace(".", "_") }
