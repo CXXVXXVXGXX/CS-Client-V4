@@ -27,7 +27,7 @@ public abstract class EntityRenderDispatcherMixin {
         ci.cancel();
         int c = hb.color.color();
         float cr = ((c >> 16) & 0xFF) / 255f, cg = ((c >> 8) & 0xFF) / 255f, cb = (c & 0xFF) / 255f, ca = ((c >>> 24) & 0xFF) / 255f;
-        ShapeRenderer.renderLineBox(pose.last(), lines,
+        ShapeRenderer.renderLineBox(pose, lines,
                 state.x0(), state.y0(), state.z0(), state.x1(), state.y1(), state.z1(), cr, cg, cb, ca);
     }
 }
