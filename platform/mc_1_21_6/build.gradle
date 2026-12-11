@@ -7,11 +7,11 @@ ext.mcVersion = "1.21.6"
 ext.mcJava = 21
 ext.mcLoader = "0.20.1"
 ext.mcMappings = true
-ext.mcExcludeRaw = ""
+ext.mcExcludeRaw = "dev/coolclient/mc/mixin/RenderStateShardMixin.java;dev/coolclient/mc/mixin/RenderSystemMixin.java"
 ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
 
 // Overlay chain: the shared group overlay first, the exact version on top of it.
-ext.mcOverlay = "1.21.5"
+ext.mcOverlay = "1.21.6"
 ext.mcOverlays = (mcOverlay == mcVersion) ? [mcVersion] : [mcOverlay, mcVersion]
 
 base { archivesName = "coolclient-" + mcVersion }
