@@ -23,7 +23,7 @@ public final class World3DImpl {
         java.util.List<WaypointManager.Waypoint> list = CoolClient.get().waypoints().current();
         if (list.isEmpty()) return;
 
-        Vec3 cam = camera.getPosition();
+        Vec3 cam = camera.position();
         Matrix4f view = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()));
 
         for (WaypointManager.Waypoint w : list) {

@@ -63,7 +63,7 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<net.minec
         }
         TotemPopCounter pops = CoolClient.get().modules().get(TotemPopCounter.class);
         if (pops != null && pops.showOnNametags()) {
-            int n = pops.pops(clientPlayer.getGameProfile().getName());
+            int n = pops.pops(clientPlayer.getGameProfile().name());
             if (n > 0) tag = tag.copy().append(Component.literal(" -" + n).withStyle(ChatFormatting.RED));
         }
         state.nameTag = tag;

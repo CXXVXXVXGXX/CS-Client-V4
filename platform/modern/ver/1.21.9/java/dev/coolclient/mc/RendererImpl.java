@@ -172,19 +172,7 @@ public final class RendererImpl implements GuiRenderer {
     @Override
     public void drawModel(float x, float y, float scale, float yaw, float pitch,
                           java.util.function.Consumer<dev.coolclient.core.api.ModelRenderer> draw) {
-        com.mojang.blaze3d.vertex.PoseStack ps = new com.mojang.blaze3d.vertex.PoseStack();
-        ps.translate(x, y, 150f);
-        ps.scale(scale, scale, -scale);
-        ps.mulPose(new Quaternionf().rotateX((float) Math.toRadians(pitch)));
-        ps.mulPose(new Quaternionf().rotateY((float) Math.toRadians(yaw)));
-        net.minecraft.client.renderer.MultiBufferSource.BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        ModelRendererImpl mr = new ModelRendererImpl();
-        mr.setup(ps, buffers, 0xF000F0);
-        try {
-            draw.accept(mr);
-        } finally {
-            buffers.endBatch();
-        }
+        // 1.21.9+: GUI models need a submit collector, which this context does not have.
     }
 
     @Override public void push() { g.pose().pushMatrix(); }

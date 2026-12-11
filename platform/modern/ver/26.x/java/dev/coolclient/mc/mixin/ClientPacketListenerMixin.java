@@ -27,7 +27,7 @@ public abstract class ClientPacketListenerMixin {
     private void cool$join(ClientboundLoginPacket packet, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         Minecraft mc = Minecraft.getInstance();
-        String server = mc.isSingleplayer() || mc.getCurrentServer() == null ? null : mc.getCurrentServer().ip;
+        String server = mc.hasSingleplayerServer() || mc.getCurrentServer() == null ? null : mc.getCurrentServer().ip;
         if (server != null) dev.coolclient.mc.PlatformImpl.lastServer = mc.getCurrentServer();
         CoolClient.get().onWorldJoin(server);
     }

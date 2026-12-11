@@ -54,34 +54,34 @@ public final class PlatformImpl implements Platform {
 
     @Override
     public void openScreen(UIScreen screen) {
-        mc().setScreen(screen == null ? null : new CoolScreen(screen));
+        mc().gui.setScreen(screen == null ? null : new CoolScreen(screen));
     }
 
     @Override
     public boolean isLoading() {
-        return mc().getOverlay() != null;
+        return mc().gui.overlay() != null;
     }
 
     @Override
     public UIScreen currentScreen() {
-        Screen s = mc().screen;
+        Screen s = mc().gui.screen();
         return s instanceof CoolScreen ? ((CoolScreen) s).ui : null;
     }
 
-    @Override public boolean anyScreenOpen() { return mc().screen != null; }
+    @Override public boolean anyScreenOpen() { return mc().gui.screen() != null; }
 
     @Override
     public void openVanilla(VanillaScreen screen, UIScreen parent) {
         Screen p = parent == null ? null : new CoolScreen(parent);
         Minecraft mc = mc();
         switch (screen) {
-            case SINGLEPLAYER: mc.setScreen(new SelectWorldScreen(p)); break;
-            case MULTIPLAYER: mc.setScreen(new JoinMultiplayerScreen(p)); break;
-            case OPTIONS: mc.setScreen(new OptionsScreen(p, mc.options)); break;
-            case LANGUAGE: mc.setScreen(new LanguageSelectScreen(p, mc.options, mc.getLanguageManager())); break;
-            case CONTROLS: mc.setScreen(new KeyBindsScreen(p, mc.options)); break;
-            case RESOURCE_PACKS: mc.setScreen(new OptionsScreen(p, mc.options)); break;
-            default: mc.setScreen(null); break;
+            case SINGLEPLAYER: mc.gui.setScreen(new SelectWorldScreen(p)); break;
+            case MULTIPLAYER: mc.gui.setScreen(new JoinMultiplayerScreen(p)); break;
+            case OPTIONS: mc.gui.setScreen(new OptionsScreen(p, mc.options, false)); break;
+            case LANGUAGE: mc.gui.setScreen(new LanguageSelectScreen(p, mc.options, mc.getLanguageManager())); break;
+            case CONTROLS: mc.gui.setScreen(new KeyBindsScreen(p, mc.options)); break;
+            case RESOURCE_PACKS: mc.gui.setScreen(new OptionsScreen(p, mc.options, false)); break;
+            default: mc.gui.setScreen(null); break;
         }
     }
 

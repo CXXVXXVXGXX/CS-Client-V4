@@ -14,7 +14,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "onPress", at = @At("HEAD"))
     private void cool$press(long window, int button, int action, int mods, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Hooks.ready() || window != mc.getWindow().handle() || mc.screen != null) return;
+        if (!Hooks.ready() || window != mc.getWindow().handle() || mc.gui.screen() != null) return;
         CoolClient.get().onMouseButton(button, action == 1);
     }
 
@@ -28,7 +28,7 @@ public abstract class MouseHandlerMixin {
     @Inject(method = "onScroll", at = @At("HEAD"), cancellable = true)
     private void cool$scroll(long window, double horizontal, double vertical, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (!Hooks.ready() || window != mc.getWindow().handle() || mc.screen != null || mc.player == null) return;
+        if (!Hooks.ready() || window != mc.getWindow().handle() || mc.gui.screen() != null || mc.player == null) return;
         if (vertical != 0 && CoolClient.get().onScroll(vertical)) ci.cancel();
     }
 }

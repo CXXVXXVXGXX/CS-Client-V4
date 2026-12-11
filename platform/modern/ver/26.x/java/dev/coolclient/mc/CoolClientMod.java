@@ -46,13 +46,14 @@ public class CoolClientMod implements ClientModInitializer {
             @Override
             public void createWorld(String name) {
                 String level = name + "-" + System.currentTimeMillis();
-                LevelSettings settings = new LevelSettings(level, GameType.CREATIVE, false, Difficulty.PEACEFUL, true,
-                        new GameRules(WorldDataConfiguration.DEFAULT.enabledFeatures()), WorldDataConfiguration.DEFAULT);
+                LevelSettings settings = new LevelSettings(level, GameType.CREATIVE,
+                        new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true,
+                        WorldDataConfiguration.DEFAULT);
                 // -Dcoolclient.selftest.terrain=true: real terrain instead of superflat (for promo shots).
                 boolean terrain = Boolean.getBoolean("coolclient.selftest.terrain");
                 Minecraft.getInstance().createWorldOpenFlows().createFreshLevel(level, settings,
                         new WorldOptions(4242L, false, false),
-                        terrain ? WorldPresets::createNormalWorldDimensions : WorldPresets::createFlatWorldDimensions, null);
+                        WorldPresets::createNormalWorldDimensions, null);
             }
         });
     }

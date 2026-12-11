@@ -98,6 +98,11 @@ final class ChamsBuffers implements MultiBufferSource {
         }
 
         @Override
+        public VertexConsumer setColor(int argb) {
+            return setColor((argb >> 16) & 0xFF, (argb >> 8) & 0xFF, argb & 0xFF, (argb >>> 24) & 0xFF);
+        }
+
+        @Override
         public VertexConsumer setLineWidth(float width) {
             d.setLineWidth(width);
             return this;
@@ -149,6 +154,8 @@ final class ChamsBuffers implements MultiBufferSource {
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
 
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+
+        @Override public VertexConsumer setColor(int argb) { return this; }
 
         @Override public VertexConsumer setLineWidth(float width) { return this; }
     }

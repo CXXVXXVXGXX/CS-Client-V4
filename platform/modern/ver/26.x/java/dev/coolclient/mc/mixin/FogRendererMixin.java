@@ -21,7 +21,7 @@ public abstract class FogRendererMixin {
     private static void cool$skyFog(Camera camera, float partialTick, ClientLevel level, int renderDistance,
                                     float darken, Vector4f dest, CallbackInfo ci) {
         if (!Hooks.ready() || camera.getFluidInCamera() != FogType.NONE) return;
-        if (camera.getEntity() instanceof LivingEntity e
+        if (camera.entity() instanceof LivingEntity e
                 && (e.hasEffect(MobEffects.BLINDNESS) || e.hasEffect(MobEffects.DARKNESS))) return;
         int c = SkyRenderer.fogColor();
         if (c == 0) return;

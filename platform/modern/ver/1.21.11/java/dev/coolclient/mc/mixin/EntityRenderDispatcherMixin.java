@@ -7,7 +7,6 @@ import dev.coolclient.core.modules.perf.PerformanceModules;
 import dev.coolclient.core.modules.visual.VisualTweaks;
 import dev.coolclient.mc.Hooks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.world.entity.Entity;
@@ -34,10 +33,10 @@ public abstract class EntityRenderDispatcherMixin {
         int c = hb.color.color();
         float cr = ((c >> 16) & 0xFF) / 255f, cg = ((c >> 8) & 0xFF) / 255f, cb = (c & 0xFF) / 255f, ca = ((c >>> 24) & 0xFF) / 255f;
         AABB box = entity.getBoundingBox().move(-entity.getX(), -entity.getY(), -entity.getZ());
-        ShapeRenderer.renderLineBox(pose.last(), lines, box, cr, cg, cb, ca);
+        cool$lineBox(pose, lines, box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ, cr, cg, cb, ca);
         if (hb.showEyes.on() && entity instanceof LivingEntity) {
             double ey = entity.getEyeHeight();
-            ShapeRenderer.renderLineBox(pose.last(), lines, box.minX, ey - 0.01, box.minZ, box.maxX, ey + 0.01, box.maxZ, 1f, 0.2f, 0.2f, 1f);
+            cool$lineBox(pose, lines, box.minX, ey - 0.01, box.minZ, box.maxX, ey + 0.01, box.maxZ, 1f, 0.2f, 0.2f, 1f);
         }
         if (hb.showLook.on()) {
             Vec3 look = entity.getViewVector(tickDelta);
@@ -56,5 +55,20 @@ public abstract class EntityRenderDispatcherMixin {
         Minecraft mc = Minecraft.getInstance();
         if (c == null || mc.player == null || entity == mc.player) return;
         if (c.shouldSkip(entity.distanceToSqr(mc.player), entity instanceof Player)) cir.setReturnValue(false);
+    }
+
+    /** 1.21 has no ShapeRenderer; emit the 12 box edges as line vertices. */
+    private static void cool$lineBox(PoseStack pose, VertexConsumer lines,
+                                     double x1, double y1, double z1, double x2, double y2, double z2,
+                                     float r, float g, float b, float a) {
+        PoseStack.Pose p = pose.last();
+        double[][] edges = {
+                {x1, y1, z1, x2, y1, z1}, {x2, y1, z1, x2, y1, z2}, {x2, y1, z2, x1, y1, z2}, {x1, y1, z2, x1, y1, z1},
+                {x1, y2, z1, x2, y2, z1}, {x2, y2, z1, x2, y2, z2}, {x2, y2, z2, x1, y2, z2}, {x1, y2, z2, x1, y2, z1},
+                {x1, y1, z1, x1, y2, z1}, {x2, y1, z1, x2, y2, z1}, {x2, y1, z2, x2, y2, z2}, {x1, y1, z2, x1, y2, z2}};
+        for (double[] e : edges) {
+            lines.addVertex(p, (float) e[0], (float) e[1], (float) e[2]).setColor(r, g, b, a).setNormal(p, 0f, 1f, 0f);
+            lines.addVertex(p, (float) e[3], (float) e[4], (float) e[5]).setColor(r, g, b, a).setNormal(p, 0f, 1f, 0f);
+        }
     }
 }

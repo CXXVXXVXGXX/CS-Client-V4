@@ -27,7 +27,7 @@ public final class WorldDrawImpl implements WorldDraw {
         if (CoolClient.get() == null || Minecraft.getInstance().level == null) return;
         WorldDrawImpl d = INSTANCE;
         d.camera = camera;
-        d.cam = camera.getPosition();
+        d.cam = camera.position();
         d.view = new Matrix4f().rotation(camera.rotation().conjugate(new Quaternionf()));
         try {
             CoolClient.get().events().post(new Events.RenderWorld(d, partialTicks));

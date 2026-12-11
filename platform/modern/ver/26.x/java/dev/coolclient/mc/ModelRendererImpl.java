@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.coolclient.core.api.ModelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
@@ -48,7 +49,7 @@ final class ModelRendererImpl implements ModelRenderer {
     public void begin(int texture, boolean emissive) {
         this.emissive = emissive;
         Identifier rl = PlatformImpl.TEXTURES.location(texture);
-        renderType = emissive ? RenderType.entityTranslucentEmissive(rl) : RenderType.entityTranslucent(rl);
+        renderType = emissive ? RenderTypes.entityTranslucentEmissive(rl) : RenderTypes.entityTranslucent(rl);
         verts.clear();
         colors.clear();
     }

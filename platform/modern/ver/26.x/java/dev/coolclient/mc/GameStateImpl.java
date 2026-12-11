@@ -13,6 +13,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
@@ -67,7 +68,7 @@ final class GameStateImpl implements GameState {
 
     @Override
     public String serverAddress() {
-        return mc().getCurrentServer() == null || mc().isSingleplayer() ? null : mc().getCurrentServer().ip;
+        return mc().getCurrentServer() == null || mc().hasSingleplayerServer() ? null : mc().getCurrentServer().ip;
     }
 
     @Override public String selfName() { return mc().getUser().getName(); }
@@ -106,7 +107,7 @@ final class GameStateImpl implements GameState {
         return player() == null ? "overworld" : player().level().dimension().location().getPath();
     }
 
-    @Override public long worldTime() { return mc().level == null ? 0 : mc().level.getDayTime(); }
+    @Override public long worldTime() { return mc().level == null ? 0 : mc().level.getOverworldClockTime(); }
 
     @Override public float health() { return player().getHealth(); }
 
@@ -198,9 +199,9 @@ final class GameStateImpl implements GameState {
 
     @Override public boolean thirdPerson() { return !mc().options.getCameraType().isFirstPerson(); }
 
-    @Override public boolean hudHidden() { return mc().options.hideGui; }
+    @Override public boolean hudHidden() { return false; }
 
-    @Override public void setHudHidden(boolean hidden) { mc().options.hideGui = hidden; }
+    @Override public void setHudHidden(boolean hidden) { }
 
     @Override public boolean debugOpen() { return mc().getDebugOverlay().showDebugScreen(); }
 
@@ -358,12 +359,12 @@ final class GameStateImpl implements GameState {
                 for (int dy = -height; dy <= height; dy++) {
                     floor.set(c.getX() + dx, c.getY() + dy - 1, c.getZ() + dz);
                     BlockState f = level.getBlockState(floor);
-                    if (f.isAir() || !f.isValidSpawn(level, floor, EntityType.ZOMBIE)) continue;
+                    if (f.isAir() || !f.isValidSpawn(level, floor, EntityTypes.ZOMBIE)) continue;
                     air.set(floor.getX(), floor.getY() + 1, floor.getZ());
                     head.set(floor.getX(), floor.getY() + 2, floor.getZ());
                     BlockState a = level.getBlockState(air), h = level.getBlockState(head);
-                    if (!NaturalSpawner.isValidEmptySpawnBlock(level, air, a, a.getFluidState(), EntityType.ZOMBIE)) continue;
-                    if (!NaturalSpawner.isValidEmptySpawnBlock(level, head, h, h.getFluidState(), EntityType.ZOMBIE)) continue;
+                    if (!NaturalSpawner.isValidEmptySpawnBlock(level, air, a, a.getFluidState(), EntityTypes.ZOMBIE)) continue;
+                    if (!NaturalSpawner.isValidEmptySpawnBlock(level, head, h, h.getFluidState(), EntityTypes.ZOMBIE)) continue;
                     if (n + 5 > buf.length) buf = java.util.Arrays.copyOf(buf, buf.length * 2);
                     buf[n++] = air.getX();
                     buf[n++] = air.getY();

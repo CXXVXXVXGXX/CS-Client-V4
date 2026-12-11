@@ -108,7 +108,7 @@ public final class RendererImpl implements GuiRenderer {
     public void effectIcon(EffectInfo effect, float x, float y, float size) {
         if (!(effect.handle instanceof Holder)) return;
         Holder<MobEffect> holder = (Holder<MobEffect>) effect.handle;
-        Identifier base = holder.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier base = holder.unwrapKey().map(k -> k.identifier()).orElse(null);
         if (base == null) return;
         Identifier sprite = Identifier.fromNamespaceAndPath(base.getNamespace(), "hud/effect/" + base.getPath());
         g.pose().pushMatrix();
