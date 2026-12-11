@@ -47,6 +47,7 @@ jobs:
     if: needs.matrix.outputs.versions != '[]' && needs.matrix.outputs.versions != ''
     strategy:
       fail-fast: false
+      max-parallel: 6
       matrix:
         include: ${{ fromJSON(needs.matrix.outputs.versions) }}
     runs-on: ubuntu-latest

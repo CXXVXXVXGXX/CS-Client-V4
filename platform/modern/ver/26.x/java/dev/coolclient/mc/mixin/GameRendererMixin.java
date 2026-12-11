@@ -1,6 +1,9 @@
 package dev.coolclient.mc.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import dev.coolclient.core.CoolClient;
 import dev.coolclient.core.modules.visual.VisualTweaks;
 import dev.coolclient.mc.Hooks;
@@ -37,17 +40,17 @@ public abstract class GameRendererMixin {
     // Handler params are Object on purpose: renderItemInHand's parameter types differ between
     // 26.2 and 26.3, and mixin accepts supertypes for handler arguments.
     @Inject(method = "renderItemInHand", at = @At("HEAD"))
-    private void cool$handStart(Object cameraState, Object playerState, Object depthTextureView, CallbackInfo ci) {
+    private void cool$handStart(CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView depthTextureView, CallbackInfo ci) {
         Hooks.renderingHand = true;
     }
 
     @Inject(method = "renderItemInHand", at = @At("RETURN"))
-    private void cool$handEnd(Object cameraState, Object playerState, Object depthTextureView, CallbackInfo ci) {
+    private void cool$handEnd(CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView depthTextureView, CallbackInfo ci) {
         Hooks.renderingHand = false;
     }
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
-    private void cool$bob(PoseStack pose, float tickDelta, CallbackInfo ci) {
+    private void cool$bob(CameraRenderState cameraState, PoseStack pose, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         VisualTweaks.Bobbing b = CoolClient.get().modules().get(VisualTweaks.Bobbing.class);
         if (b == null || !b.isEnabled()) return;

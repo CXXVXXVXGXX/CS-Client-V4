@@ -8,12 +8,6 @@ import dev.coolclient.mc.Hooks;
 import dev.coolclient.mc.ImmediateGl;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,21 +28,22 @@ public abstract class LevelRendererMixin {
 
     /** Ordinal 1 is the normal outline (ordinal 0 is the high-contrast backing line). */
     @ModifyArg(method = "renderBlockOutline", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)V",
-            ordinal = 1), index = 8)
+            target = "Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;DDDLnet/minecraft/client/renderer/state/BlockOutlineRenderState;I)V",
+            ordinal = 1), index = 6)
     private int cool$outlineColor(int color) {
         BlockOutline o = cool$outline();
         return o == null ? color : o.color.color();
     }
 
     @Inject(method = "renderHitOutline", at = @At("HEAD"))
-    private void cool$fill(PoseStack pose, VertexConsumer consumer, Entity entity, double camX, double camY, double camZ,
-                             BlockPos pos, BlockState state, int color, CallbackInfo ci) {
+    private void cool$fill(PoseStack pose, VertexConsumer consumer, double camX, double camY, double camZ,
+                             net.minecraft.client.renderer.state.BlockOutlineRenderState state, int color, CallbackInfo ci) {
         BlockOutline o = cool$outline();
         if (o == null || !o.fill.on() || Minecraft.getInstance().level == null) return;
-        VoxelShape shape = state.getShape(Minecraft.getInstance().level, pos, CollisionContext.of(entity));
+        net.minecraft.world.phys.shapes.VoxelShape shape = state.shape();
         if (shape.isEmpty()) return;
-        AABB b = shape.bounds().move(pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ).inflate(0.002);
+        net.minecraft.core.BlockPos pos = state.pos();
+        net.minecraft.world.phys.AABB b = shape.bounds().move(pos.getX() - camX, pos.getY() - camY, pos.getZ() - camZ).inflate(0.002);
         int c = o.fillColor.color();
         Matrix4f m = pose.last().pose();
         ImmediateGl.begin3d(false, false, false);

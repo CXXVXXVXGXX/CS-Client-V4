@@ -48,7 +48,7 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "bobView", at = @At("HEAD"), cancellable = true)
-    private void cool$bob(PoseStack pose, float tickDelta, CallbackInfo ci) {
+    private void cool$bob(CameraRenderState cameraState, PoseStack pose, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         VisualTweaks.Bobbing b = CoolClient.get().modules().get(VisualTweaks.Bobbing.class);
         if (b == null || !b.isEnabled()) return;
