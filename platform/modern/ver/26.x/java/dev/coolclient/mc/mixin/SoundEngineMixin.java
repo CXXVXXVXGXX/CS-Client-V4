@@ -15,7 +15,7 @@ public abstract class SoundEngineMixin {
     @Inject(method = "calculateVolume(Lnet/minecraft/client/resources/sounds/SoundInstance;)F", at = @At("RETURN"), cancellable = true)
     private void cool$volume(SoundInstance sound, CallbackInfoReturnable<Float> cir) {
         if (!Hooks.ready()) return;
-        float f = UtilityTweaks.Sounds.volume(sound.location().toString());
+        float f = UtilityTweaks.Sounds.volume(sound.getIdentifier().toString());
         if (f != 1f) cir.setReturnValue(Math.max(0f, Math.min(1f, cir.getReturnValueF() * f)));
     }
 }
