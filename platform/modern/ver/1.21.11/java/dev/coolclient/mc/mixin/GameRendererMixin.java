@@ -69,8 +69,7 @@ public abstract class GameRendererMixin {
         else if (b.mode.is("Camera Only") && Hooks.renderingHand) ci.cancel();
     }
 
-    @Inject(method = "renderLevel", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V"))
+    @Inject(method = "renderLevel", at = @At("RETURN"))
     private void cool$waypoints(DeltaTracker delta, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         World3DImpl.waypoints(mainCamera);
