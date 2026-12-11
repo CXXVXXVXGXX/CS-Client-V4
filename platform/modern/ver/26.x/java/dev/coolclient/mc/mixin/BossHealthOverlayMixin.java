@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BossHealthOverlay.class)
 public abstract class BossHealthOverlayMixin {
-    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
     private void cool$hide(GuiGraphicsExtractor g, CallbackInfo ci) {
         if (!Hooks.ready()) return;
         UtilityModules.BossBarTweaks b = CoolClient.get().modules().get(UtilityModules.BossBarTweaks.class);
