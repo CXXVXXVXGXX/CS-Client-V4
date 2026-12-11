@@ -1,4 +1,3 @@
-import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc;
 
 import com.mojang.blaze3d.systems.RenderSystem;

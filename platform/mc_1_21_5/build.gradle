@@ -23,10 +23,14 @@ repositories {
 
 dependencies {
     minecraft "com.mojang:minecraft:" + mcVersion
-    // 26.1+ is distributed unobfuscated, so those modules use fabric-loom (no-remap) and
-    // declare no mappings at all.
-    if (mcMappings) mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:" + mcLoader
+    // 26.1+ is distributed unobfuscated, so those modules use fabric-loom (no-remap). Loom does
+    // not create the mod* configurations in that mode, so the loader is a plain dependency.
+    if (mcMappings) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:" + mcLoader
+    } else {
+        api "net.fabricmc:fabric-loader:" + mcLoader
+    }
 }
 
 def baseJavaDir = rootProject.file("platform/modern/src/main/java")

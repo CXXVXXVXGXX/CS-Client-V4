@@ -1,5 +1,5 @@
-import dev.coolclient.mc.ShaderRef;
 package dev.coolclient.mc.mixin;
+import dev.coolclient.mc.ShaderRef;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
