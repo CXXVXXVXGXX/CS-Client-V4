@@ -1,0 +1,113 @@
+# Runtime smoke test: actually launches the game headless (Xvfb + software GL) per version
+# and fails if a mixin cannot apply or the client never reaches the title screen.
+# Compile-green is not enough on 26.x, where renamed targets only fail at runtime.
+name: Smoke
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Optional single MC version, e.g. 26.3 (empty = all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      versions: ${{ steps.list.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        name: Read version list
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+        run: |
+          python3 - <<'PY'
+          import json, re, os
+          text = open("gradle/versions.gradle").read()
+          rows = re.findall(r'\[v:\s*"([^"]+)",\s*j:\s*(\d+)', text)
+          data = [{"v": v, "j": int(j)} for v, j in rows]
+          only = (os.environ.get("ONLY") or "").strip()
+          if only:
+              data = [d for d in data if d["v"] == only]
+          print("versions:", json.dumps(data))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write("versions=" + json.dumps(data) + "\n")
+          PY
+
+  smoke:
+    name: Run ${{ matrix.v }}
+    needs: matrix
+    if: needs.matrix.outputs.versions != '[]' && needs.matrix.outputs.versions != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.matrix.outputs.versions) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install headless display + software GL
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libxcursor1 libxrandr2 libxinerama1 libxi6 libxext6 libx11-xcb1
+
+      - name: Launch ${{ matrix.v }} headless and watch the log
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          # Force the OpenGL fallback (like the Android launcher): no Vulkan loader in CI.
+          JAVA_TOOL_OPTIONS: "-Dorg.lwjgl.vulkan.libname=/nonexistent/libvulkan.so"
+        run: |
+          ID="mc_$(echo '${{ matrix.v }}' | tr '.' '_')"
+          timeout --signal=TERM --kill-after=30s 600s xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew ":platform:${ID}:runClient" -PmcOnly='${{ matrix.v }}' --console=plain \
+            > smoke.log 2>&1 || true
+          tail -n 60 smoke.log || true
+
+      - name: Judge the run
+        run: |
+          LOG=$(find . -path '*/run/logs/latest.log' 2>/dev/null | head -1)
+          echo "game log: ${LOG:-<none>}"
+          FAIL=0
+          for f in smoke.log "$LOG"; do
+            [ -f "$f" ] || continue
+            if grep -E "Mixin apply for mod coolclient failed|InvalidInjectionException|Minecraft has crashed" "$f" >/dev/null; then
+              echo "FAIL: crash/mixin failure found in $f"
+              grep -E "Mixin apply for mod coolclient failed|InvalidInjectionException|Minecraft has crashed" "$f" | head -5
+              FAIL=1
+            fi
+          done
+          if grep -q "Setting user" smoke.log 2>/dev/null || { [ -n "$LOG" ] && grep -q "Setting user" "$LOG"; }; then
+            echo "Reached title-screen init (Setting user)."
+          else
+            echo "FAIL: never reached title screen"
+            FAIL=1
+          fi
+          exit $FAIL
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-${{ matrix.v }}
+          path: |
+            smoke.log
+            **/run/logs/latest.log
+            **/run/crash-reports/*.txt
+          if-no-files-found: warn
+          retention-days: 7
