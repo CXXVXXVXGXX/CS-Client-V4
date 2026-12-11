@@ -75,9 +75,22 @@ jobs:
           JAVA_TOOL_OPTIONS: "-Dorg.lwjgl.vulkan.libname=/nonexistent/libvulkan.so"
         run: |
           ID="mc_$(echo '${{ matrix.v }}' | tr '.' '_')"
-          timeout --signal=TERM --kill-after=30s 600s xvfb-run -a -s "-screen 0 1280x720x24" \
+          xvfb-run -a -s "-screen 0 1280x720x24" \
             ./gradlew ":platform:${ID}:runClient" -PmcOnly='${{ matrix.v }}' --console=plain \
-            > smoke.log 2>&1 || true
+            > smoke.log 2>&1 &
+          PID=$!
+          # Wait until the client reaches title-screen init (or exits), then stop it hard:
+          # a plain `timeout` leaves the game JVM holding stdout open and the step hangs.
+          for i in $(seq 1 110); do
+            grep -q "Setting user" smoke.log 2>/dev/null && break
+            kill -0 $PID 2>/dev/null || break
+            sleep 5
+          done
+          kill $PID 2>/dev/null || true
+          sleep 5
+          kill -9 $PID 2>/dev/null || true
+          pkill -9 -f KnotClient 2>/dev/null || true
+          pkill -9 -f GradleDaemon 2>/dev/null || true
           tail -n 60 smoke.log || true
 
       - name: Judge the run
