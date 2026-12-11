@@ -7,7 +7,7 @@ ext.mcVersion = "1.21.9"
 ext.mcJava = 21
 ext.mcLoader = "0.20.1"
 ext.mcMappings = true
-ext.mcExcludeRaw = ""
+ext.mcExcludeRaw = "dev/coolclient/mc/mixin/RenderStateShardMixin.java;dev/coolclient/mc/mixin/RenderSystemMixin.java"
 ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
 
 // Overlay chain: the shared group overlay first, the exact version on top of it.
