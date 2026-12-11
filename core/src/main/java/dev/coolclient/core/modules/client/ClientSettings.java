@@ -61,7 +61,7 @@ public final class ClientSettings extends Module {
     }
 
     public ClientSettings() {
-        super("Client", "Cool Client's global settings: theme, menu key, online features.", Category.CLIENT);
+        super("Client", "CS CLIENT V4 global settings: theme, menu key, online features.", Category.CLIENT);
         Runnable apply = this::apply;
         theme.onChange(() -> {
             // A new theme brings its own accents; they stay editable afterwards.

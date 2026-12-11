@@ -12,7 +12,7 @@ public final class CoolScreen extends Screen {
     public final UIScreen ui;
 
     public CoolScreen(UIScreen ui) {
-        super(Component.literal("Cool Client"));
+        super(Component.literal("CS CLIENT V4"));
         this.ui = ui;
     }
 

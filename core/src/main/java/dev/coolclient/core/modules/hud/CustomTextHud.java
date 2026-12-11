@@ -4,7 +4,7 @@ import dev.coolclient.core.hud.TextElement;
 import dev.coolclient.core.setting.TextSetting;
 
 public final class CustomTextHud extends TextElement {
-    private final TextSetting text = add(new TextSetting("Text", "Cool Client", 64));
+    private final TextSetting text = add(new TextSetting("Text", "CS CLIENT V4", 64));
 
     public CustomTextHud() {
         super("Custom Text", "Any text you like. Supports & colour codes.");

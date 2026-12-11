@@ -29,9 +29,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Cool Client's title screen, in one of two layouts (Client settings, "Main Menu Layout"):
- * Centered (logo and buttons in the middle) or Showcase (buttons on the left, the background's
- * name at the bottom and the current cosmetic drop in a spotlight on the right).
+ * CS CLIENT V4's title screen, in one of two layouts (Client settings, "Main Menu Layout"):
+ * Centered (hero logo and buttons in the middle) or Showcase (buttons on the left, the
+ * background's name at the bottom and the current cosmetic drop in a spotlight on the right).
+ * Both share the V4 branding: gradient CS CLIENT wordmark, V4 badge and accent rules.
  */
 public final class MainMenuScreen extends UIScreen {
     private static boolean welcomeChecked;
@@ -55,7 +56,7 @@ public final class MainMenuScreen extends UIScreen {
         buttons.clear();
         showcase = CoolClient.get().client().mainMenuLayout.is("Showcase");
         final UIScreen self = this;
-        float bh = 21, gap = 5;
+        float bh = 24, gap = 6;
         Runnable single = () -> CoolClient.get().platform().openVanilla(VanillaScreen.SINGLEPLAYER, self);
         Runnable multi = () -> CoolClient.get().platform().openVanilla(VanillaScreen.MULTIPLAYER, self);
         Runnable mods = () -> CoolClient.get().platform().openScreen(new ModMenuScreen(self));
@@ -72,7 +73,7 @@ public final class MainMenuScreen extends UIScreen {
             y += bh + gap;
             float half = (bw - gap) / 2f;
             buttons.add(btn("Cosmetics", Icons.Icon.HANGER, locker, x, y, half, bh));
-            buttons.add(btn("Cool Mods", Icons.Icon.GRID, mods, x + half + gap, y, half, bh));
+            buttons.add(btn("Mods", Icons.Icon.GRID, mods, x + half + gap, y, half, bh));
             y += bh + gap;
             buttons.add(btn("Options", Icons.Icon.GEAR, options, x, y, half, bh));
             buttons.add(btn("Quit", Icons.Icon.EXIT, quit, x + half + gap, y, half, bh).danger());
@@ -84,18 +85,21 @@ public final class MainMenuScreen extends UIScreen {
             if (sx < x + bw + 30 || sh < 150) sw = 0;
             spotlightButton = btn("Open Cosmetics", Icons.Icon.HANGER, locker, sx + 12, sy + sh - 32, sw - 24, 20).primary();
         } else {
-            float bw = 184;
+            float bw = 236;
+            bh = Math.max(20f, Math.min(26f, height * 0.062f));
+            gap = 7;
             float x = (width - bw) / 2f;
-            float y = height * 0.48f;
+            float y = height * 0.47f;
             buttons.add(btn("Singleplayer", Icons.Icon.CUBE, single, x, y, bw, bh).primary());
             y += bh + gap;
             buttons.add(btn("Multiplayer", Icons.Icon.MULTIPLAYER, multi, x, y, bw, bh));
             y += bh + gap;
             float half = (bw - gap) / 2f;
-            buttons.add(btn("Cool Mods", Icons.Icon.GRID, mods, x, y, half, bh));
-            buttons.add(btn("Options", Icons.Icon.GEAR, options, x + half + gap, y, half, bh));
+            buttons.add(btn("Cosmetics", Icons.Icon.HANGER, locker, x, y, half, bh));
+            buttons.add(btn("Mods", Icons.Icon.GRID, mods, x + half + gap, y, half, bh));
             y += bh + gap;
-            buttons.add(btn("Quit Game", Icons.Icon.EXIT, quit, x, y, bw, bh).danger());
+            buttons.add(btn("Options", Icons.Icon.GEAR, options, x, y, half, bh));
+            buttons.add(btn("Quit", Icons.Icon.EXIT, quit, x + half + gap, y, half, bh).danger());
             buttonsBottom = y + bh;
             sw = 0;
         }
@@ -113,7 +117,7 @@ public final class MainMenuScreen extends UIScreen {
     private float logoY() { return Math.max(34, height * 0.12f); }
 
     private static Button btn(String label, Icons.Icon icon, Runnable action, float x, float y, float w, float h) {
-        Button b = new Button(label, action).icon(icon).radius(6).iconSize(label.isEmpty() ? 9 : 12);
+        Button b = new Button(label, action).icon(icon).radius(8).iconSize(label.isEmpty() ? 9 : 12);
         b.setBounds(x, y, w, h);
         return b;
     }
@@ -131,11 +135,13 @@ public final class MainMenuScreen extends UIScreen {
         float t = (float) Time.seconds();
         MenuBackground.draw(r, width, height, t);
         float open = openProgress();
+        drawBottomStrip(r, open);
 
         if (showcase) drawShowcase(r, mx, my, t, open);
         else drawCenteredLogo(r, t, open);
 
         for (Button b : buttons) b.render(r, mx, my);
+        if (!showcase) drawThemePill(r, open);
         cosmetics.render(r, mx, my);
         settings.render(r, mx, my);
         themes.render(r, mx, my);
@@ -164,12 +170,64 @@ public final class MainMenuScreen extends UIScreen {
 
     private void drawCenteredLogo(GuiRenderer r, float t, float open) {
         FontRenderer huge = Fonts.huge();
-        String logo = "COOL";
+        String logo = "CS CLIENT";
         float spacing = 3f;
         float lw = logoWidth(huge, logo, spacing);
-        float lx = (width - lw) / 2f, ly = height * 0.24f - (1f - open) * 10f;
+        float lx = (width - lw) / 2f, ly = height * 0.17f - (1f - open) * 10f;
         drawLogo(r, huge, logo, lx, ly, spacing, t, open);
-        Fonts.body().drawCentered(r, "C L I E N T", width / 2f, ly + huge.height() + 4, Colors.fade(Theme.TEXT_DIM, open), false);
+        drawV4Badge(r, lx + lw + 12, ly + huge.height() * 0.16f, open);
+
+        FontRenderer body = Fonts.body();
+        String sub = "EVERY VERSION · ONE CLIENT";
+        float subY = ly + huge.height() + 8;
+        float subW = body.width(sub);
+        float cx = width / 2f;
+        float lineY = subY + body.height() / 2f;
+        float half = subW / 2f + 10;
+        Draw.rect(r, cx - half - 42, lineY, 36, 0.75f, Colors.fade(Theme.accent(0f), open * 0.85f));
+        Draw.rect(r, cx + half + 6, lineY, 36, 0.75f, Colors.fade(Theme.accent(1f), open * 0.85f));
+        body.drawCentered(r, sub, cx, subY, Colors.fade(Theme.TEXT_DIM, open), false);
+        Fonts.small().drawCentered(r, Theme.current().name + " theme", cx, subY + body.height() + 5,
+                Colors.fade(Theme.TEXT_FAINT, open), false);
+    }
+
+    /** Gradient "V4" pill that sits next to the wordmark. */
+    private static void drawV4Badge(GuiRenderer r, float x, float y, float open) {
+        FontRenderer f = Fonts.get(10f);
+        float w = f.width("V4") + 14, h = 17;
+        Draw.shadow(r, x, y, w, h, h / 2f, 10, Colors.fade(Colors.withAlpha(Theme.accent(0.5f), 120), open));
+        Draw.roundedGradient(r, x, y, w, h, h / 2f, Colors.fade(Theme.accent(0f), open), Colors.fade(Theme.accent(1f), open), true);
+        f.drawCentered(r, "V4", x + w / 2f, y + (h - f.height()) / 2f + 0.5f, Colors.fade(Theme.ON_ACCENT, open), false);
+    }
+
+    /** Signature accent strip along the very bottom of the screen. */
+    private void drawBottomStrip(GuiRenderer r, float open) {
+        Draw.gradientV(r, 0, height - 28, width, 26,
+                0x00000000, Colors.fade(Colors.withAlpha(Theme.accent(0.5f), 44), open));
+        Draw.gradientH(r, 0, height - 2, width, 2,
+                Colors.fade(Theme.accent(0f), open), Colors.fade(Theme.accent(1f), open));
+    }
+
+    /** Bottom-right glass pill (Centered layout): shows the theme, click cycles it. */
+    private float[] themePill;
+
+    private void drawThemePill(GuiRenderer r, float open) {
+        FontRenderer f = Fonts.small();
+        String name = Theme.current().name;
+        float w = 30 + f.width(name), x = width - w - 10, y = height - 40;
+        Draw.shadow(r, x, y, w, 18, 9, 10, Colors.fade(0x60000000, open));
+        Draw.rounded(r, x, y, w, 18, 9, Colors.fade(Colors.withAlpha(Theme.PANEL, 205), open));
+        Draw.roundedOutline(r, x, y, w, 18, 9, 0.75f, Colors.fade(Theme.BORDER, open));
+        Draw.circle(r, x + 11, y + 9, 3.1f, Colors.fade(Theme.accentA, open));
+        Draw.circle(r, x + 16.5f, y + 9, 3.1f, Colors.fade(Theme.accentB, open));
+        f.draw(r, name, x + 23, y + 5.5f, Colors.fade(Theme.TEXT, open), false);
+        themePill = new float[] {x, y, w, 18};
+    }
+
+    private void cycleTheme() {
+        CoolClient.get().client().theme.cycle(1);
+        CoolClient.get().config().markDirty();
+        CoolClient.get().platform().playClickSound();
     }
 
     private static float logoWidth(FontRenderer huge, String logo, float spacing) {
@@ -199,15 +257,27 @@ public final class MainMenuScreen extends UIScreen {
 
         FontRenderer huge = Fonts.huge();
         float x = left(), ly = logoY() - (1f - open) * 10f;
-        drawLogo(r, huge, "COOL", x, ly, 3f, t, open);
-        float lw = logoWidth(huge, "COOL", 3f);
+        // Eyebrow pill above the wordmark.
+        FontRenderer small = Fonts.small();
+        String eyebrow = "CS CLIENT V4";
+        float ew = small.width(eyebrow) + 24;
+        Draw.rounded(r, x, ly - 22, ew, 15, 7.5f, Colors.fade(Colors.withAlpha(Theme.PANEL, 190), open));
+        Draw.roundedOutline(r, x, ly - 22, ew, 15, 7.5f, 0.75f, Colors.fade(Theme.accent(0.4f), open));
+        Draw.circle(r, x + 9, ly - 14.5f, 2.4f, Colors.fade(Theme.accent(0.3f), open));
+        small.draw(r, eyebrow, x + 15, ly - 18.5f, Colors.fade(Theme.TEXT, open), false);
+        drawLogo(r, huge, "CS CLIENT", x, ly, 3f, t, open);
+        drawV4Badge(r, x + logoWidth(huge, "CS CLIENT", 3f) + 12, ly + huge.height() * 0.16f, open);
+        float lw = logoWidth(huge, "CS CLIENT", 3f) + 52;
         FontRenderer body = Fonts.body();
-        String sub = "C L I E N T";
+        String sub = "EVERY VERSION · ONE CLIENT";
         float subY = ly + huge.height() + 3;
-        float subX = x + (lw - body.width(sub)) / 2f;
+        float subX = x + Math.max(0, (lw - body.width(sub)) / 2f);
+        float lineY = subY + body.height() / 2f;
         body.draw(r, sub, subX, subY, Colors.fade(Theme.accent(0.5f), open), false);
-        Draw.rect(r, x, subY + body.height() / 2f, subX - x - 6, 0.75f, Colors.fade(Theme.accent(0f), open * 0.8f));
-        Draw.rect(r, subX + body.width(sub) + 6, subY + body.height() / 2f, x + lw - (subX + body.width(sub) + 6), 0.75f,
+        float leftRuleW = Math.max(0, subX - x - 6);
+        Draw.rect(r, x, lineY, leftRuleW, 0.75f, Colors.fade(Theme.accent(0f), open * 0.8f));
+        float rightRuleW = Math.max(0, x + lw - (subX + body.width(sub) + 6));
+        Draw.rect(r, subX + body.width(sub) + 6, lineY, rightRuleW, 0.75f,
                 Colors.fade(Theme.accent(1f), open * 0.8f));
 
         // The background's name and a line about it, bottom left.
@@ -381,6 +451,11 @@ public final class MainMenuScreen extends UIScreen {
     @Override
     public boolean mouseClicked(float mx, float my, int button) {
         for (Button b : buttons) if (b.mouseClicked(mx, my, button)) return true;
+        if (!showcase && themePill != null && button == 0
+                && MathUtil.inside(mx, my, themePill[0], themePill[1], themePill[2], themePill[3])) {
+            cycleTheme();
+            return true;
+        }
         if (showcase && sw > 0) {
             for (int i = 0; i < chipRects.length; i++) {
                 float[] c = chipRects[i];

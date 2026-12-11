@@ -30,7 +30,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "createTitle", at = @At("RETURN"), cancellable = true)
     private void cool$title(CallbackInfoReturnable<String> cir) {
         if (Hooks.ready() && CoolClient.get().client().windowTitle.on()) {
-            cir.setReturnValue(CoolClient.NAME + " " + CoolClient.VERSION + " | 1.21.4");
+            cir.setReturnValue(CoolClient.NAME + " " + CoolClient.VERSION + " | Minecraft " + CoolClient.get().platform().minecraftVersion());
         }
     }
 

@@ -1,4 +1,4 @@
-# CS Client V4
+# CS CLIENT V4
 
 A Lunar-style PvP client for **Minecraft 1.8.9** (classic PvP) and **every Fabric version from
 1.21 to 26.3** (modern / crystal PvP), shipped as one Fabric mod per version. It includes 60+
@@ -6,7 +6,7 @@ modules, a drag-and-drop HUD, animated cosmetics, a custom main menu, 10 themes 
 skyboxes. The whole UI is drawn with GPU shaders: anti-aliased SDF shapes, frosted glass and
 animated backgrounds.
 
-![CS Client V4 main menu](docs/screenshots/main-menu.png)
+![CS CLIENT V4 main menu](docs/screenshots/main-menu.png)
 
 ## Supported Minecraft versions
 
@@ -30,9 +30,9 @@ beams, chat/HUD tweaks — works across the range.
 
 - **Every download is built by GitHub from this source**, not on anyone's PC, and comes with
   SHA-256 checksums and a signed provenance record you can check. See [SECURITY.md](SECURITY.md).
-- **Your password never touches Cool Client.** Microsoft sign-in happens on microsoft.com, and
-  Cool Client's server never receives your Microsoft or Minecraft token.
-- **No ads, no analytics, no hidden downloads.** The game only contacts the Cool Client server
+- **Your password never touches CS CLIENT V4.** Microsoft sign-in happens on microsoft.com, and
+  CS CLIENT V4's server never receives your Microsoft or Minecraft token.
+- **No ads, no analytics, no hidden downloads.** The game only contacts the CS CLIENT V4 server
   if you turn on online cosmetics, and the welcome screen tells you exactly what that sends.
   See [PRIVACY.md](PRIVACY.md).
 - **No obfuscation.** The mod is plain Java; you (or any AI assistant) can read all of it here.
@@ -54,7 +54,7 @@ Fabric API is **not** required (CS Client works with or without it).
 2. Put `coolclient-1.8.9-0.1.0-beta.jar` in the mods folder of that profile.
 3. Launch the Legacy Fabric 1.8.9 profile.
 
-## Cool Client Launcher (coming soon)
+## CS CLIENT V4 Launcher (coming soon)
 
 The launcher isn't in the releases yet: it ships once it's code-signed, so Windows doesn't warn
 about it. To try it now, build it from source (see [Building from source](#building-from-source)).
@@ -80,7 +80,7 @@ Cosmetics and client settings are shared between both versions and the launcher'
 
 | Key | Action |
 |---|---|
-| **Right Shift** | Open Cool Client (HUD editor, mods, cosmetics, settings) |
+| **Right Shift** | Open CS CLIENT V4 (HUD editor, mods, cosmetics, settings) |
 | **C** | Zoom (scroll while zooming to adjust) |
 | **Left Alt** | Freelook (disabled automatically on servers that disallow it) |
 | Sprint key | Toggles sprint when Toggle Sprint is on |

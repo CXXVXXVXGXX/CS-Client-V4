@@ -1,0 +1,78 @@
+# After every successful Versions build on main, publish a GitHub Release with all jars.
+# The tag is auto-generated (v<mod_version>.auto<run>), so releases track CI builds one-to-one.
+# Tags created with GITHUB_TOKEN do not trigger other workflows, so this never loops into
+# the manual tag-driven release.yml.
+name: Auto Release
+
+on:
+  workflow_run:
+    workflows: ["Versions"]
+    types: [completed]
+    branches: ["main"]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Download version jars from the Versions run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          pattern: coolclient-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Build the 1.8.9 legacy jar
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build 1.8.9
+        run: |
+          ./gradlew -p platform/v1_8_9 build --stacktrace
+          cp platform/v1_8_9/build/libs/coolclient-1.8.9-*.jar release-assets/
+
+      - name: Tag, checksums and release notes
+        id: meta
+        run: |
+          MODVER=$(grep -m1 '^mod_version=' gradle.properties | cut -d= -f2)
+          TAG="v${MODVER}.auto${{ github.event.workflow_run.run_number }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          cd release-assets
+          sha256sum *.jar > SHA256SUMS.txt
+          ls -la
+          cat > ../release-notes.md <<EOF
+          CS CLIENT V4 ${TAG}
+
+          Automatically built by GitHub Actions from commit ${{ github.event.workflow_run.head_sha }}
+          (Versions run ${{ github.event.workflow_run.run_number }}).
+
+          Included: one jar per Minecraft version — 1.21, 1.21.1–1.21.11, 26.1, 26.1.1, 26.1.2,
+          26.2, 26.3 and the legacy 1.8.9 build. Pick the jar for your Minecraft version.
+
+          Verify any file with \`sha256sum -c SHA256SUMS.txt\`.
+          EOF
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/* --clobber
+          else
+            gh release create "$TAG" release-assets/* \
+              --title "CS CLIENT V4 $TAG" \
+              --notes-file release-notes.md
+          fi
