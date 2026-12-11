@@ -1,6 +1,5 @@
 package dev.coolclient.mc.mixin;
 
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.coolclient.core.CoolClient;
 import dev.coolclient.core.modules.visual.VisualTweaks;
@@ -9,8 +8,6 @@ import dev.coolclient.mc.World3DImpl;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,13 +34,15 @@ public abstract class GameRendererMixin {
         return h == null ? strength : strength * h.factor();
     }
 
+    // Handler params are Object on purpose: renderItemInHand's parameter types differ between
+    // 26.2 and 26.3, and mixin accepts supertypes for handler arguments.
     @Inject(method = "renderItemInHand", at = @At("HEAD"))
-    private void cool$handStart(CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView depthTextureView, CallbackInfo ci) {
+    private void cool$handStart(Object cameraState, Object playerState, Object depthTextureView, CallbackInfo ci) {
         Hooks.renderingHand = true;
     }
 
     @Inject(method = "renderItemInHand", at = @At("RETURN"))
-    private void cool$handEnd(CameraRenderState cameraState, PlayerRenderState playerState, GpuTextureView depthTextureView, CallbackInfo ci) {
+    private void cool$handEnd(Object cameraState, Object playerState, Object depthTextureView, CallbackInfo ci) {
         Hooks.renderingHand = false;
     }
 
@@ -57,7 +56,7 @@ public abstract class GameRendererMixin {
     }
 
     @Inject(method = "renderLevel", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/blaze3d/textures/GpuTextureView;)V"))
+            target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand"))
     private void cool$waypoints(CallbackInfo ci) {
         if (!Hooks.ready()) return;
         World3DImpl.waypoints(mainCamera);
