@@ -20,6 +20,12 @@ Every version is built by GitHub Actions in its own job (see
 [`.github/workflows/versions.yml`](.github/workflows/versions.yml)); the per-version status is
 visible on the Actions tab.
 
+A few visual features are degraded on the newest versions, where Mojang's rendering changes
+left no equivalent hook yet: on 26.x the custom skybox, hand chams, block-outline fill, GUI
+model/player previews and world-space text are off, and immediate-mode drawing uses raw OpenGL
+(so it needs an OpenGL backend). Everything else — HUD, modules, cosmetics on players, waypoints
+beams, chat/HUD tweaks — works across the range.
+
 ## Is it safe?
 
 - **Every download is built by GitHub from this source**, not on anyone's PC, and comes with
