@@ -7,7 +7,7 @@ ext.mcVersion = "1.21"
 ext.mcJava = 21
 ext.mcLoader = "0.20.1"
 ext.mcMappings = true
-ext.mcExcludeRaw = "dev/coolclient/mc/mixin/FramerateLimitTrackerMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/ToastManagerMixin.java;dev/coolclient/mc/mixin/PlayerRenderStateMixin.java;dev/coolclient/mc/mixin/PlayerRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRenderStateMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java"
+ext.mcExcludeRaw = "dev/coolclient/mc/mixin/FramerateLimitTrackerMixin.java;dev/coolclient/mc/mixin/SkyRendererMixin.java;dev/coolclient/mc/mixin/ToastManagerMixin.java;dev/coolclient/mc/mixin/PlayerRenderStateMixin.java;dev/coolclient/mc/mixin/PlayerRendererMixin.java;dev/coolclient/mc/mixin/ItemEntityRenderStateMixin.java;dev/coolclient/mc/mixin/ItemEntityRendererMixin.java;dev/coolclient/mc/mixin/FogRendererMixin.java;dev/coolclient/mc/CosmeticsLayer.java;dev/coolclient/mc/CosmeticEquipment.java"
 ext.mcExclude = mcExcludeRaw.isEmpty() ? [] : Arrays.asList(mcExcludeRaw.split(";"))
 
 // Overlay chain: the shared group overlay first, the exact version on top of it.

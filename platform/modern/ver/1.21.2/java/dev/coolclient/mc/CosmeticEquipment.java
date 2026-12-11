@@ -1,7 +1,6 @@
 package dev.coolclient.mc;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.world.entity.EquipmentSlot;
 
@@ -25,7 +24,7 @@ public final class CosmeticEquipment {
 
     private static boolean wearing(UUID id, EquipmentSlot slot) {
         if (Minecraft.getInstance().level == null) return false;
-        AbstractClientPlayer player = Minecraft.getInstance().level.getPlayerByUUID(id);
+        net.minecraft.world.entity.player.Player player = Minecraft.getInstance().level.getPlayerByUUID(id);
         return player != null && !player.getItemBySlot(slot).isEmpty();
     }
 }

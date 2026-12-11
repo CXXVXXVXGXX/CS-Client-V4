@@ -18,7 +18,6 @@
     "EntityMixin",
     "EntityRenderDispatcherMixin",
     "EntityRendererMixin",
-    "FogRendererMixin",
     "FontMixin",
     "GameRendererMixin",
     "GuiGraphicsMixin",
