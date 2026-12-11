@@ -6,7 +6,7 @@ import dev.coolclient.core.cosmetic.CosmeticContext;
 import dev.coolclient.core.cosmetic.Loadout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -23,7 +23,7 @@ public final class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerM
     }
 
     @Override
-    public void render(PoseStack pose, MultiBufferSource buffers, int light, AvatarRenderState state, float yRot, float xRot) {
+    public void submit(PoseStack pose, SubmitNodeCollector collector, int light, AvatarRenderState state, float yRot, float xRot) {
         if (state.isInvisible || CoolClient.get() == null) return;
         CoolPlayerState duck = (CoolPlayerState) state;
         UUID id = duck.cool$uuid();
@@ -42,7 +42,7 @@ public final class CosmeticsLayer extends RenderLayer<AvatarRenderState, PlayerM
         ctx.white = PlatformImpl.TEXTURES.white();
 
         PlayerModel model = getParentModel();
-        mr.setup(pose, buffers, light);
+        mr.setup(pose, collector, light);
         pose.pushPose();
         model.body.translateAndRotate(pose);
         CoolClient.get().cosmetics().renderBody(id, mr, ctx);

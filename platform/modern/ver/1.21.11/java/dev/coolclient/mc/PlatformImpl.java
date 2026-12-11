@@ -113,7 +113,7 @@ public final class PlatformImpl implements Platform {
         String token = u.getAccessToken();
         if (token == null || token.length() < 20) return false;
         try {
-            mc().getMinecraftSessionService().joinServer(u.getProfileId(), token, serverId);
+            mc().services().sessionService().joinServer(u.getProfileId(), token, serverId);
             return true;
         } catch (AuthenticationException e) {
             Log.warn("Mojang session join failed: " + e.getMessage());

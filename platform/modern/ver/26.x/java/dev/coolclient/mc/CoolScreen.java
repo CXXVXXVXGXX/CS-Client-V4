@@ -43,13 +43,13 @@ public final class CoolScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
-        return ui.mouseClicked((float) x, (float) y, button);
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        return ui.mouseClicked((float) event.x(), (float) event.y(), event.button());
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
-        return ui.mouseReleased((float) x, (float) y, button);
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
+        return ui.mouseReleased((float) event.x(), (float) event.y(), event.button());
     }
 
     @Override
@@ -58,14 +58,14 @@ public final class CoolScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scancode, int mods) {
-        ui.keyPressed(key, mods);
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        ui.keyPressed(event.key(), event.modifiers());
         return true;
     }
 
     @Override
-    public boolean charTyped(char c, int mods) {
-        return ui.charTyped(c);
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+        return ui.charTyped((char) event.codepoint());
     }
 
     @Override

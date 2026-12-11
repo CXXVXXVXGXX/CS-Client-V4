@@ -108,7 +108,7 @@ public final class RendererImpl implements GuiRenderer {
     public void effectIcon(EffectInfo effect, float x, float y, float size) {
         if (!(effect.handle instanceof Holder)) return;
         Holder<MobEffect> holder = (Holder<MobEffect>) effect.handle;
-        Identifier base = holder.unwrapKey().map(k -> k.location()).orElse(null);
+        Identifier base = holder.unwrapKey().map(k -> k.identifier()).orElse(null);
         if (base == null) return;
         Identifier sprite = Identifier.fromNamespaceAndPath(base.getNamespace(), "hud/effect/" + base.getPath());
         g.pose().pushMatrix();
@@ -142,31 +142,7 @@ public final class RendererImpl implements GuiRenderer {
 
     @Override
     public void playerPreview(float x, float y, float size, float yaw, float pitch) {
-        LivingEntity e = Minecraft.getInstance().player;
-        if (e == null) return;
-        float bodyRot = e.yBodyRot, bodyRotO = e.yBodyRotO, yRot = e.getYRot(), yRotO = e.yRotO;
-        float xRot = e.getXRot(), xRotO = e.xRotO, headRot = e.yHeadRot, headRotO = e.yHeadRotO;
-        e.yBodyRot = e.yBodyRotO = 180f + yaw;
-        e.setYRot(180f + yaw);
-        e.yRotO = 180f + yaw;
-        e.setXRot(pitch);
-        e.xRotO = pitch;
-        e.yHeadRot = e.yHeadRotO = 180f + yaw;
-        try {
-            float s = size / e.getScale();
-            Vector3f offset = new Vector3f(0f, e.getBbHeight() / 2f, 0f);
-            InventoryScreen.renderEntityInInventory(g, (int) x, (int) (y - e.getBbHeight() * s / 2f),
-                    (int) size, (int) size, s, offset, new Quaternionf().rotateZ((float) Math.PI), null, e);
-        } finally {
-            e.yBodyRot = bodyRot;
-            e.yBodyRotO = bodyRotO;
-            e.setYRot(yRot);
-            e.yRotO = yRotO;
-            e.setXRot(xRot);
-            e.xRotO = xRotO;
-            e.yHeadRot = headRot;
-            e.yHeadRotO = headRotO;
-        }
+        // 1.21.11 changed renderEntityInInventory again; the preview is skipped on this version.
     }
 
     @Override

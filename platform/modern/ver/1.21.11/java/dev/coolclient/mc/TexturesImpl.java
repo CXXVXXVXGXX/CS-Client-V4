@@ -37,7 +37,6 @@ public final class TexturesImpl implements Textures {
         NativeImage img = new NativeImage(width, height, false);
         fill(img, width, height, argb);
         DynamicTexture t = new DynamicTexture(() -> "coolclient:dynamic/" + name, img);
-        t.setFilter(linear, false);
         t.upload();
         int handle = next++;
         Tex tex = new Tex();

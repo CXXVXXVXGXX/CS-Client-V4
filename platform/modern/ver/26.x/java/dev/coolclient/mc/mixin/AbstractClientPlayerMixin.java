@@ -26,7 +26,7 @@ public abstract class AbstractClientPlayerMixin {
         Identifier rl = PlatformImpl.TEXTURES.location(tex);
         if (rl == null) return;
         PlayerSkin s = cir.getReturnValue();
-        java.util.Optional<ClientAsset.Texture> cape = java.util.Optional.of(new ClientAsset.ResourceTexture(rl));
+        java.util.Optional<ClientAsset.Texture> cape = java.util.Optional.<ClientAsset.Texture>of(new ClientAsset.ResourceTexture(rl));
         cir.setReturnValue(s.with(new PlayerSkin.Patch(java.util.Optional.empty(), cape, cape, java.util.Optional.empty())));
     }
 

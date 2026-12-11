@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import dev.coolclient.core.modules.visual.HandChams;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -29,15 +30,15 @@ final class ChamsBuffers implements MultiBufferSource {
     @Override
     public VertexConsumer getBuffer(RenderType type) {
         if (chams.wireframe()) {
-            VertexConsumer lines = new LineConsumer(delegate.getBuffer(RenderType.lines()), color | 0xFF000000);
+            VertexConsumer lines = new LineConsumer(delegate.getBuffer(RenderTypes.lines()), color | 0xFF000000);
             VertexConsumer fill = new TintConsumer(delegate.getBuffer(type), color, false, false);
             return VertexMultiConsumer.create(lines, fill);
         }
         if (chams.glow()) {
-            return new TintConsumer(delegate.getBuffer(RenderType.entityTranslucentEmissive(white())), color, true, true);
+            return new TintConsumer(delegate.getBuffer(RenderTypes.entityTranslucentEmissive(white())), color, true, true);
         }
         if (!chams.textured()) {
-            return new TintConsumer(delegate.getBuffer(RenderType.entityTranslucent(white())), color, true, false);
+            return new TintConsumer(delegate.getBuffer(RenderTypes.entityTranslucent(white())), color, true, false);
         }
         return new TintConsumer(delegate.getBuffer(type), color, false, false);
     }
@@ -95,6 +96,12 @@ final class ChamsBuffers implements MultiBufferSource {
             d.setNormal(x, y, z);
             return this;
         }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
+            d.setLineWidth(width);
+            return this;
+        }
     }
 
     /** Turns incoming quads into their four edges on a lines buffer. */
@@ -142,5 +149,7 @@ final class ChamsBuffers implements MultiBufferSource {
         @Override public VertexConsumer setUv2(int u, int v) { return this; }
 
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
+
+        @Override public VertexConsumer setLineWidth(float width) { return this; }
     }
 }
